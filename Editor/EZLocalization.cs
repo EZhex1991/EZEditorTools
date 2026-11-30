@@ -85,6 +85,34 @@ namespace EZhex1991.EZEditorTools
         private static void AddEZImageCanvasToolTexts(Dictionary<EZLanguage, Dictionary<string, string>> result)
         {
             Add(result, "EZImageCanvasTool", "Title", "图片画布工具", "Image Canvas Tool");
+            Add(result, "EZImageCanvasTool", "SourceSection", "图片来源", "Image Source");
+            Add(result, "EZImageCanvasTool", "IncludeSubfolders", "包含子目录", "Include Subfolders");
+            Add(result, "EZImageCanvasTool", "NoSelection", "请在 Project 窗口中选择图片或目录。", "Select images or folders in the Project window.");
+            Add(result, "EZImageCanvasTool", "CanvasSection", "画布设置", "Canvas Settings");
+            Add(result, "EZImageCanvasTool", "OutputSection", "输出设置", "Output Settings");
+            Add(result, "EZImageCanvasTool", "ImagesSection", "图片列表", "Image List");
+            Add(result, "EZImageCanvasTool", "CanvasMode", "画布选项", "Canvas Mode");
+            Add(result, "EZImageCanvasTool", "Mode.Multiple4", "扩展到 4 的倍数", "Expand to a Multiple of 4");
+            Add(result, "EZImageCanvasTool", "Mode.Multiple5", "扩展到 5 的倍数", "Expand to a Multiple of 5");
+            Add(result, "EZImageCanvasTool", "Mode.Multiple6", "扩展到 6 的倍数", "Expand to a Multiple of 6");
+            Add(result, "EZImageCanvasTool", "Mode.Multiple8", "扩展到 8 的倍数", "Expand to a Multiple of 8");
+            Add(result, "EZImageCanvasTool", "Mode.Multiple10", "扩展到 10 的倍数", "Expand to a Multiple of 10");
+            Add(result, "EZImageCanvasTool", "Mode.Multiple12", "扩展到 12 的倍数", "Expand to a Multiple of 12");
+            Add(result, "EZImageCanvasTool", "Mode.PowerOfTwo", "扩展到 2 的幂（POT）", "Expand to Power of Two (POT)");
+            Add(result, "EZImageCanvasTool", "Mode.Custom", "指定画布大小", "Custom Canvas Size");
+            Add(result, "EZImageCanvasTool", "CanvasWidth", "画布宽度", "Canvas Width");
+            Add(result, "EZImageCanvasTool", "CanvasHeight", "画布高度", "Canvas Height");
+            Add(result, "EZImageCanvasTool", "OverwriteOriginal", "覆盖原文件", "Overwrite Original");
+            Add(result, "EZImageCanvasTool", "NoFolderSelected", "请在 Project 窗口中选择目录。", "Select a folder in the Project window.");
+            Add(result, "EZImageCanvasTool", "InvalidSize", "画布宽度和高度必须大于零。", "Canvas width and height must be greater than zero.");
+            Add(result, "EZImageCanvasTool", "OverwriteWarning", "处理会直接覆盖原图片文件。", "Processing overwrites the original image files.");
+            Add(result, "EZImageCanvasTool", "CopyInfo", "选中的图片保存为同目录副本；选中的目录在同级创建结果目录，仅包含处理后的图片并保留子目录结构。", "Selected images are saved as copies beside the originals. Selected folders produce sibling results folders containing only processed images, preserving subfolders.");
+            Add(result, "EZImageCanvasTool", "CropTitle", "确认裁剪", "Confirm Cropping");
+            Add(result, "EZImageCanvasTool", "CropConfirm", "将裁剪 {0} 张图片的画布外内容，是否继续？", "Content outside the canvas will be cropped for {0} image(s). Continue?");
+            Add(result, "EZImageCanvasTool", "Continue", "继续", "Continue");
+            Add(result, "EZImageCanvasTool", "Cancel", "取消", "Cancel");
+            Add(result, "EZImageCanvasTool", "ResultTitle", "处理结果", "Processing Results");
+            Add(result, "EZImageCanvasTool", "ResultSummary", "成功：{0}\n跳过：{1}\n失败：{2}", "Succeeded: {0}\nSkipped: {1}\nFailed: {2}");
             Add(result, "EZImageCanvasTool", "ImageScope", "图片范围", "Image Scope");
             Add(result, "EZImageCanvasTool", "Scope.SelectedImages", "选中的所有图片", "Selected Images");
             Add(result, "EZImageCanvasTool", "Scope.SelectedFolder", "选中的目录中的所有图片", "Selected Folder");
@@ -103,16 +131,16 @@ namespace EZhex1991.EZEditorTools
             Add(result, "EZImageCanvasTool", "Pivot.BottomRight", "右下", "Bottom Right");
             Add(result, "EZImageCanvasTool", "Refresh", "刷新", "Refresh");
             Add(result, "EZImageCanvasTool", "ProcessAll", "全部处理", "Process All");
-            Add(result, "EZImageCanvasTool", "ImagesSummary", "图片：{0}    不符合：{1}", "Images: {0}    Invalid: {1}");
+            Add(result, "EZImageCanvasTool", "ImagesSummary", "图片：{0}    需要处理：{1}", "Images: {0}    To Process: {1}");
             Add(result, "EZImageCanvasTool", "InvalidFolder", "请选择有效的项目目录。", "Please select a valid project folder.");
             Add(result, "EZImageCanvasTool", "ProcessingWarning", "处理会直接重写支持的图片文件，新的画布尺寸会扩展到最近的 4 的倍数。", "Processing rewrites supported image files in place. The new canvas size is rounded up to the nearest multiple of 4.");
             Add(result, "EZImageCanvasTool", "NoSelectedImages", "Project 窗口中没有选中的图片资源。", "No image assets are selected in the Project window.");
             Add(result, "EZImageCanvasTool", "NoFolderImages", "选中的目录中没有找到图片资源。", "No image assets were found in the selected folder.");
-            Add(result, "EZImageCanvasTool", "Asset", "资源", "Asset");
+            Add(result, "EZImageCanvasTool", "AssetPath", "资源路径", "Asset Path");
             Add(result, "EZImageCanvasTool", "Width", "宽度", "Width");
             Add(result, "EZImageCanvasTool", "Height", "高度", "Height");
             Add(result, "EZImageCanvasTool", "Process", "处理", "Process");
-            Add(result, "EZImageCanvasTool", "InspectorProcess", "扩展画布到 4 的倍数", "Expand Canvas to Multiple of 4");
+            Add(result, "EZImageCanvasTool", "InspectorProcess", "生成画布为 4 的倍数的副本", "Create Canvas Copy (Multiple of 4)");
         }
 
         private static void AddEZRenamerWindowTexts(Dictionary<EZLanguage, Dictionary<string, string>> result)

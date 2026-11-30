@@ -36,7 +36,7 @@ The language can be switched between 简体中文 and English from `EZEditorTool
 | Menu name | Description |
 | --- | --- |
 | `批量重命名丨Renamer` | Batch-renames assets with regular-expression matching, useful for organizing asset directories. |
-| `图片画布工具丨Image Canvas Tool` | Checks image resolutions and expands canvases that do not meet the multiple-of-4 requirement. |
+| `图片画布工具丨Image Canvas Tool` | Adjusts canvases for selected images or folders to a multiple, a power of two, or a custom size; creates copies by default. |
 | `材质优化器丨Material Optimizer` | Views and removes material keywords and redundant properties, and can migrate legacy properties. |
 
 ### Asset relationships and build results
@@ -115,7 +115,7 @@ The `Material Map` sample includes a model, materials, and a test scene demonstr
 ### Other Editor Features
 
 - `Transform Context Menu`: Provides Transform Inspector context menu operations for resetting and aligning transforms.
-- Image Inspector: Adds an `Expand Canvas to Multiple of 4` button that expands the current image canvas using transparent fill and a centered pivot. The button is disabled when the resolution is already valid.
+- Image Inspector: Adds a `Create Canvas Copy (Multiple of 4)` button that creates a copy with transparent fill and a centered pivot. The button is disabled when the resolution is already valid.
 
 ## Directory Structure
 

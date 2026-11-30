@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5.0] - 2026-11-30
+
+### Changed
+
+- Extended Image Canvas Tool with multiple-of-4, 5, 6, 8, 10 and 12, power-of-two, and custom canvas size modes.
+- Collect selected images and folders together, with an optional recursive folder scan and collapsible folder groups.
+- Save processed copies by default; folder results preserve the relative directory structure. Confirm before cropping and show processing results.
+- Use natural sorting for image and folder paths and support source overwriting as an explicit option.
+- Changed the image Inspector shortcut to create a processed copy rather than overwrite the source.
+
 ## [1.4.0] - 2026-11-26
 
 ### Added

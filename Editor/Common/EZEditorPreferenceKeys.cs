@@ -9,7 +9,7 @@ namespace EZhex1991.EZEditorTools
     {
         public const string Language = "EZEditorTools.Language";
         public const string HierarchyToggleEnabled = "EZEditorTools.HierarchyToggleEnabled";
-        public const string ImageCanvasCollectionScope = "EZEditorTools.ImageCanvasTool.CollectionScope";
+        public const string ImageCanvasIncludeSubfolders = "EZEditorTools.ImageCanvasTool.IncludeSubfolders";
         public const string ImageCanvasFillColor = "EZEditorTools.ImageCanvasTool.FillColor";
         public const string ImageCanvasPivot = "EZEditorTools.ImageCanvasTool.Pivot";
         public const string AssetReferenceDependenciesRecursive = "EZEditorTools.AssetReferenceViewer.DependenciesRecursive";

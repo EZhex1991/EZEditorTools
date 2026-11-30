@@ -35,7 +35,7 @@ EZEditorTools 是一个独立的 Unity 编辑器工具模块，提供通用的�
 | 菜单名称 | 功能 |
 | --- | --- |
 | `批量重命名丨Renamer` | 批量重命名工具窗口，支持正则式匹配，整理资源目录很方便。 |
-| `图片画布工具丨Image Canvas Tool` | 检查图片分辨率，并将不符合 4 的倍数要求的图片画布扩展到最近的 4 的倍数。 |
+| `图片画布工具丨Image Canvas Tool` | 调整所选图片或目录中图片的画布，支持扩展到指定倍数、2 的幂或自定义尺寸；默认生成副本。 |
 | `材质优化器丨Material Optimizer` | 查看和删除材质中的 Keywords 和多余的 Properties，也可以迁移旧的 Property。 |
 
 ### 资源关系和构建
@@ -110,7 +110,7 @@ EZEditorTools 是一个独立的 Unity 编辑器工具模块，提供通用的�
 ### 其他编辑器功能
 
 - `Transform Context Menu`：为 Transform Inspector 提供重置和对齐相关的右键菜单功能。
-- 图片资源 Inspector：提供 `Expand Canvas to Multiple of 4` 按钮，使用透明填充和中心 Pivot 将当前图片画布扩展到最近的 4 的倍数；符合要求时按钮不可用。
+- 图片资源 Inspector：提供 `Create Canvas Copy (Multiple of 4)` 按钮，以透明填充和中心 Pivot 生成画布为 4 的倍数的副本；符合要求时按钮不可用。
 
 ## 目录结构和脚本说明
 
