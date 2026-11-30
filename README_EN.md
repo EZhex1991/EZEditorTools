@@ -115,7 +115,6 @@ The `Material Map` sample includes a model, materials, and a test scene demonstr
 ### Other Editor Features
 
 - `Transform Context Menu`: Provides Transform Inspector context menu operations for resetting and aligning transforms.
-- Image Inspector: Adds a `Create Canvas Copy (Multiple of 4)` button that creates a copy with transparent fill and a centered pivot. The button is disabled when the resolution is already valid.
 
 ## Directory Structure
 
@@ -170,8 +169,7 @@ EZEditorTools/                                    — EZEditorTools package root
     │   ├── EZTimePanel.cs                         — Views and parses time information.
     │   ├── EZTransformContextMenu.cs              — Provides Transform Inspector context menu operations.
     │   ├── EZTypeReflectionHelper.cs              — Views type reflection information.
-    │   ├── EZImageCanvasTool.cs                   — Checks image resolutions and expands canvases using a fill color and nine-point pivot.
-    │   └── EZImageCanvasInspectorExtension.cs     — Adds a canvas expansion button to image inspectors.
+    │   └── EZImageCanvasTool.cs                   — Checks image resolutions and adjusts canvases using a fill color and nine-point pivot.
     ├── MaterialMap/                              — Material mapping assets and inspectors.
     │   ├── EZMapAsset.cs                          — Base implementation for serializable key-value map assets.
     │   ├── EZMapAssetEditor.cs                    — Common Inspector and list drawer for map assets.

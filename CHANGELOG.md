@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.0] - 2026-11-30
+
+### Removed
+
+- Removed the Image Canvas Tool shortcut from image Inspectors; canvas operations remain available in the tool window.
+
 ## [1.5.0] - 2026-11-30
 
 ### Changed

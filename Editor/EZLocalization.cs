@@ -140,7 +140,6 @@ namespace EZhex1991.EZEditorTools
             Add(result, "EZImageCanvasTool", "Width", "宽度", "Width");
             Add(result, "EZImageCanvasTool", "Height", "高度", "Height");
             Add(result, "EZImageCanvasTool", "Process", "处理", "Process");
-            Add(result, "EZImageCanvasTool", "InspectorProcess", "生成画布为 4 的倍数的副本", "Create Canvas Copy (Multiple of 4)");
         }
 
         private static void AddEZRenamerWindowTexts(Dictionary<EZLanguage, Dictionary<string, string>> result)

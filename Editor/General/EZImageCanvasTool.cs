@@ -99,27 +99,6 @@ namespace EZhex1991.EZEditorTools
             Refresh();
         }
 
-        public static bool CanProcessTextureAsset(Texture2D texture)
-        {
-            if (texture == null) return false;
-
-            string path = AssetDatabase.GetAssetPath(texture);
-            return (texture.width % 4 != 0 || texture.height % 4 != 0) && IsSupportedExtension(path);
-        }
-
-        public static void ProcessTextureAsset(Texture2D texture)
-        {
-            if (!CanProcessTextureAsset(texture)) return;
-
-            TextureInfo info = new TextureInfo
-            {
-                path = AssetDatabase.GetAssetPath(texture),
-                width = texture.width,
-                height = texture.height
-            };
-            ProcessTexture(info, Color.clear, ImagePivot.Center, Mathf.CeilToInt(info.width / 4f) * 4, Mathf.CeilToInt(info.height / 4f) * 4, false);
-        }
-
         protected void OnGUI()
         {
             EZEditorGUIUtility.WindowTitle(this);

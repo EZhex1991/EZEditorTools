@@ -110,7 +110,6 @@ EZEditorTools 是一个独立的 Unity 编辑器工具模块，提供通用的�
 ### 其他编辑器功能
 
 - `Transform Context Menu`：为 Transform Inspector 提供重置和对齐相关的右键菜单功能。
-- 图片资源 Inspector：提供 `Create Canvas Copy (Multiple of 4)` 按钮，以透明填充和中心 Pivot 生成画布为 4 的倍数的副本；符合要求时按钮不可用。
 
 ## 目录结构和脚本说明
 
@@ -165,8 +164,7 @@ EZEditorTools/                                    — EZEditorTools 模块根目
     │   ├── EZTimePanel.cs                        — 查看和解析时间信息的窗口。
     │   ├── EZTransformContextMenu.cs              — 为 Transform Inspector 提供重置和对齐右键菜单。
     │   ├── EZTypeReflectionHelper.cs             — 查看类型反射信息的窗口。
-    │   ├── EZImageCanvasTool.cs                  — 检查图片分辨率，并按填充颜色和九宫格 Pivot 扩展画布。
-    │   └── EZImageCanvasInspectorExtension.cs    — 在图片 Inspector 中提供画布扩展按钮。
+    │   └── EZImageCanvasTool.cs                  — 检查图片分辨率，并按填充颜色和九宫格 Pivot 调整画布。
     ├── MaterialMap/                              — 共同实现材质映射资产及其 Inspector 的脚本集合。
     │   ├── EZMapAsset.cs                         — 提供可序列化键值映射资产的基础实现。
     │   ├── EZMapAssetEditor.cs                   — 提供键值映射资产的通用 Inspector 和列表绘制。
