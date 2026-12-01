@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0] - 2026-12-01
+
+### Added
+
+- Added Folder Structure Tool to remove subfolders or create subfolders from filename ranges or separators.
+- Added path previews, conflict checks, confirmation, and bilingual instructions for folder operations.
+
 ## [1.7.1] - 2026-12-01
 
 ### Changed

@@ -35,6 +35,7 @@ EZEditorTools 是一个独立的 Unity 编辑器工具模块，提供通用的�
 | 菜单名称 | 功能 |
 | --- | --- |
 | `批量重命名丨Renamer` | 批量重命名资源和场景对象，支持正则匹配、自然排序和资源目标路径冲突提示。 |
+| `目录结构工具丨Folder Structure Tool` | 移除子目录，或按文件名的字符范围、分隔符创建子目录；支持路径预览和冲突检查。 |
 | `图片画布工具丨Image Canvas Tool` | 调整所选图片或目录中图片的画布，支持扩展到指定倍数、2 的幂或自定义尺寸；默认生成副本。 |
 | `材质优化器丨Material Optimizer` | 查看和删除材质中的 Keywords 和多余的 Properties，也可以迁移旧的 Property。 |
 
@@ -165,6 +166,11 @@ EZEditorTools/                                    — EZEditorTools 模块根目
     │   ├── EZTransformContextMenu.cs              — 为 Transform Inspector 提供重置和对齐右键菜单。
     │   ├── EZTypeReflectionHelper.cs             — 查看类型反射信息的窗口。
     │   └── EZImageCanvasTool.cs                  — 检查图片分辨率，并按填充颜色和九宫格 Pivot 调整画布。
+    ├── FolderStructure/                          — 目录结构工具的脚本集合。
+    │   ├── EZFolderStructureTool.cs              — 目录结构工具窗口及路径预览。
+    │   ├── EZFolderFlattenView.cs                — 平铺子目录中的文件并清理空子目录。
+    │   ├── EZFolderOrganizeView.cs               — 根据文件名生成归档路径。
+    │   └── EZFolderStructureUtility.cs           — 资源选择、路径检查及移动的共用逻辑。
     ├── MaterialMap/                              — 共同实现材质映射资产及其 Inspector 的脚本集合。
     │   ├── EZMapAsset.cs                         — 提供可序列化键值映射资产的基础实现。
     │   ├── EZMapAssetEditor.cs                   — 提供键值映射资产的通用 Inspector 和列表绘制。

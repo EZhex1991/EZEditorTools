@@ -102,6 +102,9 @@ namespace EZhex1991.EZEditorTools
         [MenuItem(Root + "批量重命名丨Renamer", false, (int)EZMenuOrder.Renamer)]
         private static void ShowRenamer() => EditorWindow.GetWindow<EZRenamerWindow>().Show();
 
+        [MenuItem(Root + "目录结构工具丨Folder Structure Tool", false, (int)EZMenuOrder.FolderStructureTool)]
+        private static void ShowFolderStructureTool() => EditorWindow.GetWindow<EZFolderStructureTool>().Show();
+
         [MenuItem(Root + "图片画布工具丨Image Canvas Tool", false, (int)EZMenuOrder.ImageCanvasTool)]
         private static void ShowImageCanvasTool() => EditorWindow.GetWindow<EZImageCanvasTool>().Show();
 

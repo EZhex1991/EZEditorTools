@@ -36,6 +36,7 @@ The language can be switched between 简体中文 and English from `EZEditorTool
 | Menu name | Description |
 | --- | --- |
 | `批量重命名丨Renamer` | Batch-renames assets and scene objects, with regular-expression matching, natural asset sorting, and asset destination conflict warnings. |
+| `目录结构工具丨Folder Structure Tool` | Removes subfolders or creates them based on filename ranges or separators, with path previews and conflict checks. |
 | `图片画布工具丨Image Canvas Tool` | Adjusts canvases for selected images or folders to a multiple, a power of two, or a custom size; creates copies by default. |
 | `材质优化器丨Material Optimizer` | Views and removes material keywords and redundant properties, and can migrate legacy properties. |
 
@@ -170,6 +171,11 @@ EZEditorTools/                                    — EZEditorTools package root
     │   ├── EZTransformContextMenu.cs              — Provides Transform Inspector context menu operations.
     │   ├── EZTypeReflectionHelper.cs              — Views type reflection information.
     │   └── EZImageCanvasTool.cs                   — Checks image resolutions and adjusts canvases using a fill color and nine-point pivot.
+    ├── FolderStructure/                          — Folder structure tool scripts.
+    │   ├── EZFolderStructureTool.cs               — Folder structure tool window and path preview.
+    │   ├── EZFolderFlattenView.cs                 — Flattens files in subfolders and removes empty subfolders.
+    │   ├── EZFolderOrganizeView.cs                — Creates destination paths from filenames.
+    │   └── EZFolderStructureUtility.cs            — Shared selection, validation, and asset moving logic.
     ├── MaterialMap/                              — Material mapping assets and inspectors.
     │   ├── EZMapAsset.cs                          — Base implementation for serializable key-value map assets.
     │   ├── EZMapAssetEditor.cs                    — Common Inspector and list drawer for map assets.

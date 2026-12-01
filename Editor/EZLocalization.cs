@@ -60,6 +60,7 @@ namespace EZhex1991.EZEditorTools
 
             AddEZImageCanvasToolTexts(result);
             AddEZRenamerWindowTexts(result);
+            AddEZFolderStructureToolTexts(result);
             AddEZScriptTemplateManagerTexts(result);
             AddEZPropertyPathViewerTexts(result);
             AddEZHierachyDiffCheckerTexts(result);
@@ -81,6 +82,43 @@ namespace EZhex1991.EZEditorTools
             return result;
         }
 
+
+        private static void AddEZFolderStructureToolTexts(Dictionary<EZLanguage, Dictionary<string, string>> result)
+        {
+            Add(result, "EZFolderStructureTool", "Title", "目录结构工具", "Folder Structure Tool");
+            Add(result, "EZFolderStructureTool", "Operation", "操作", "Operation");
+            Add(result, "EZFolderStructureTool", "Flatten", "移除子目录", "Remove Subfolders");
+            Add(result, "EZFolderStructureTool", "Organize", "创建子目录", "Create Subfolders");
+            Add(result, "EZFolderStructureTool", "Mode", "归档方式", "Grouping Mode");
+            Add(result, "EZFolderStructureTool", "Range", "字符范围", "Character Range");
+            Add(result, "EZFolderStructureTool", "SeparatorMode", "分隔符", "Separator");
+            Add(result, "EZFolderStructureTool", "Start", "起始位置（从 0 开始）", "Start Index (zero-based)");
+            Add(result, "EZFolderStructureTool", "MaxLength", "最大长度", "Maximum Length");
+            Add(result, "EZFolderStructureTool", "Separator", "分隔符", "Separator");
+            Add(result, "EZFolderStructureTool", "Depth", "最大目录层数", "Maximum Folder Depth");
+            Add(result, "EZFolderStructureTool", "RemovePrefix", "移除已用前缀", "Remove Used Prefix");
+            Add(result, "EZFolderStructureTool", "Selection", "在 Project 中选择 Assets 下的{0}。", "Select {0} under Assets in the Project window.");
+            Add(result, "EZFolderStructureTool", "Folders", "目录", "folders");
+            Add(result, "EZFolderStructureTool", "FilesOrFolders", "文件或目录", "files or folders");
+            Add(result, "EZFolderStructureTool", "Empty", "没有可处理的文件。", "No files to process.");
+            Add(result, "EZFolderStructureTool", "Preview", "路径预览", "Path Preview");
+            Add(result, "EZFolderStructureTool", "Refresh", "刷新预览", "Refresh Preview");
+            Add(result, "EZFolderStructureTool", "Apply", "执行", "Apply");
+            Add(result, "EZFolderStructureTool", "Confirm", "移动 {0} 个文件？此操作无法通过撤销还原。", "Move {0} files? This operation cannot be undone.");
+            Add(result, "EZFolderStructureTool", "ConfirmApply", "执行", "Apply");
+            Add(result, "EZFolderStructureTool", "Cancel", "取消", "Cancel");
+            Add(result, "EZFolderStructureTool", "InvalidSettings", "请输入有效的字符范围或分隔符及目录层数。", "Enter a valid character range or separator and folder depth.");
+            Add(result, "EZFolderStructureTool", "RangeError", "起始位置超出文件名范围。", "The start index is outside the filename.");
+            Add(result, "EZFolderStructureTool", "SeparatorError", "文件名没有可用的分隔符或目录名。", "The filename has no usable separator or folder name.");
+            Add(result, "EZFolderStructureTool", "InvalidName", "生成的文件名或目录名无效。", "The resulting file or folder name is invalid.");
+            Add(result, "EZFolderStructureTool", "Conflict", "目标路径已存在或与其他结果冲突。", "The destination exists or conflicts with another result.");
+            Add(result, "EZFolderStructureTool", "Unimported", "文件尚未导入为 Unity 资源。", "The file has not been imported as a Unity asset.");
+            Add(result, "EZFolderStructureTool", "Changed", "选择或项目内容已变化，请检查更新后的预览。", "The selection or project contents changed. Review the updated preview.");
+            Add(result, "EZFolderStructureTool", "Failed", "移动失败：{0}\n{1}", "Move failed: {0}\n{1}");
+            Add(result, "EZFolderStructureTool", "Done", "已移动 {0} 个文件。", "Moved {0} files.");
+            Add(result, "EZFolderStructureTool", "FlattenHint", "将子目录中的文件移动到所选目录，并将子目录名称以“_”连接后添加到文件名前。\n完成后删除空子目录。", "Move files from subfolders into the selected folder, prefixing filenames with subfolder names joined by underscores.\nRemove empty subfolders afterward.");
+            Add(result, "EZFolderStructureTool", "OrganizeHint", "仅处理选中目录中的直接文件，不包含子目录。\n文件名截取不包含扩展名。", "Only files directly inside selected folders are processed; subfolders are excluded.\nFilename matching excludes extensions.");
+        }
 
         private static void AddEZImageCanvasToolTexts(Dictionary<EZLanguage, Dictionary<string, string>> result)
         {

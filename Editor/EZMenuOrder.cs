@@ -26,6 +26,7 @@ namespace EZhex1991.EZEditorTools
 
         _____SECTION_3_____ = _____SECTION_0_____ + 300,
         Renamer,
+        FolderStructureTool,
         MaterialOptimizer,
         ImageCanvasTool,
 
