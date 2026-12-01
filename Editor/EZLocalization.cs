@@ -150,9 +150,11 @@ namespace EZhex1991.EZEditorTools
             Add(result, "EZRenamerWindow", "Case.ToUpper", "转换为大写", "To Upper");
             Add(result, "EZRenamerWindow", "Case.ToLower", "转换为小写", "To Lower");
             Add(result, "EZRenamerWindow", "RenameAssets", "重命名资源", "Rename Assets");
+            Add(result, "EZRenamerWindow", "NoAssetsSelected", "未选中资源。", "No assets selected.");
             Add(result, "EZRenamerWindow", "AssetNameConflicts", "以下目标资源路径存在重名冲突，请调整命名后再执行：\n{0}", "The following target asset paths conflict with existing or selected assets. Adjust the names before renaming:\n{0}");
             Add(result, "EZRenamerWindow", "AssetList", "资源列表 {0}", "Asset List {0}");
             Add(result, "EZRenamerWindow", "RenameSceneObjects", "重命名场景对象", "Rename Scene Objects");
+            Add(result, "EZRenamerWindow", "NoSceneObjectsSelected", "未选中场景对象。", "No scene objects selected.");
             Add(result, "EZRenamerWindow", "SceneObjectList", "场景对象列表 {0}", "Scene Object List {0}");
             Add(result, "EZRenamerWindow", "CaseConversion", "大小写转换", "Case Conversion");
             Add(result, "EZRenamerWindow", "UseRegex", "使用正则表达式", "Use Regex");
@@ -161,7 +163,7 @@ namespace EZhex1991.EZEditorTools
             Add(result, "EZRenamerWindow", "Prefix", "前缀", "Prefix");
             Add(result, "EZRenamerWindow", "Suffix", "后缀", "Suffix");
             Add(result, "EZRenamerWindow", "ShowLog", "显示日志", "Show Log");
-            Add(result, "EZRenamerWindow", "Collapse", "折叠显示", "Collapse");
+            Add(result, "EZRenamerWindow", "MergeSameNames", "合并相同名称", "Merge Same Names");
             Add(result, "EZRenamerWindow", "Processing", "处理中", "Processing");
         }
 

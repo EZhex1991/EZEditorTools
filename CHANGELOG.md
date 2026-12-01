@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1] - 2026-12-01
+
+### Changed
+
+- Hide Renamer action buttons and show a message when no corresponding assets or scene objects are selected.
+- Rename the Renamer's Collapse option to Merge Same Names to clarify its effect.
+
 ## [1.7.0] - 2026-12-01
 
 ### Changed

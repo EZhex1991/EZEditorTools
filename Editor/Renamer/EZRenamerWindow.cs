@@ -27,7 +27,7 @@ namespace EZhex1991.EZEditorTools
 
         private static bool useRegex = false;
         private static bool showLog = false;
-        private static bool collapse = false;
+        private static bool mergeSameNames = false;
 
         private bool assetListFoldOut = true;
         private List<Object> assetList = new List<Object>();
@@ -227,29 +227,36 @@ namespace EZhex1991.EZEditorTools
             List<string> conflicts = GetAssetNameConflicts();
             if (assetListFoldOut = EditorGUILayout.Foldout(assetListFoldOut, string.Format(EZLocalization.Get<EZRenamerWindow>("AssetList"), assetNameList.Count.ToString("(00)"))))
             {
-                if (conflicts.Count > 0)
-                    EditorGUILayout.HelpBox(string.Format(EZLocalization.Get<EZRenamerWindow>("AssetNameConflicts"), string.Join("\n", conflicts.ToArray())), MessageType.Warning);
-                using (new EditorGUI.DisabledScope(conflicts.Count > 0))
+                if (assetNameList.Count == 0)
+                    EditorGUILayout.HelpBox(EZLocalization.Get<EZRenamerWindow>("NoAssetsSelected"), MessageType.Info);
+                else
                 {
-                    if (GUILayout.Button(EZLocalization.Get<EZRenamerWindow>("RenameAssets")))
+                    if (conflicts.Count > 0)
+                        EditorGUILayout.HelpBox(string.Format(EZLocalization.Get<EZRenamerWindow>("AssetNameConflicts"), string.Join("\n", conflicts.ToArray())), MessageType.Warning);
+                    using (new EditorGUI.DisabledScope(conflicts.Count > 0))
                     {
-                        RenameAssets();
-                        GetObjects();
+                        if (GUILayout.Button(EZLocalization.Get<EZRenamerWindow>("RenameAssets")))
+                        {
+                            RenameAssets();
+                            GetObjects();
+                        }
                     }
                 }
-                if (collapse) DrawNameDict(assetNameDict);
+                if (mergeSameNames) DrawNameDict(assetNameDict);
                 else DrawNameList(assetNameList);
             }
 
             EditorGUILayout.Space();
             if (sceneObjectListFoldOut = EditorGUILayout.Foldout(sceneObjectListFoldOut, string.Format(EZLocalization.Get<EZRenamerWindow>("SceneObjectList"), sceneObjectNameList.Count.ToString("(00)"))))
             {
-                if (GUILayout.Button(EZLocalization.Get<EZRenamerWindow>("RenameSceneObjects")))
+                if (sceneObjectNameList.Count == 0)
+                    EditorGUILayout.HelpBox(EZLocalization.Get<EZRenamerWindow>("NoSceneObjectsSelected"), MessageType.Info);
+                else if (GUILayout.Button(EZLocalization.Get<EZRenamerWindow>("RenameSceneObjects")))
                 {
                     RenameSceneObjects();
                     GetObjects();
                 }
-                if (collapse) DrawNameDict(sceneObjectNameDict);
+                if (mergeSameNames) DrawNameDict(sceneObjectNameDict);
                 else DrawNameList(sceneObjectNameList);
             }
 
@@ -279,7 +286,7 @@ namespace EZhex1991.EZEditorTools
             {
                 EditorGUILayout.BeginHorizontal();
                 showLog = EditorGUILayout.Toggle(EZLocalization.Get<EZRenamerWindow>("ShowLog"), showLog);
-                collapse = EditorGUILayout.Toggle(EZLocalization.Get<EZRenamerWindow>("Collapse"), collapse);
+                mergeSameNames = EditorGUILayout.Toggle(EZLocalization.Get<EZRenamerWindow>("MergeSameNames"), mergeSameNames);
                 EditorGUILayout.EndHorizontal();
             }
         }
