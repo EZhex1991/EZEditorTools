@@ -11,7 +11,7 @@ EZEditorTools 是一个独立的 Unity 编辑器工具模块，提供通用的�
 
 所有窗口和功能均从 Unity 编辑器的 `EZEditorTools` 根菜单访问。以下分组与 `EZMenuOrder` 中的 Section 保持一致。
 
-语言可以通过 `EZEditorTools/Language` 菜单切换为简体中文或 English，默认使用 English，当前语言设置会保存在编辑器本地。该设置仅对已接入本地化的窗口界面生效，不会修改菜单名称。
+语言可以通过 `EZEditorTools/语言丨Language` 菜单切换为简体中文或 English，默认使用 English，当前语言设置会保存在编辑器本地。该设置仅对已接入本地化的窗口界面生效，不会修改菜单名称。
 
 ### Scene Object Active Toggle
 
@@ -34,7 +34,7 @@ EZEditorTools 是一个独立的 Unity 编辑器工具模块，提供通用的�
 
 | 菜单名称 | 功能 |
 | --- | --- |
-| `批量重命名丨Renamer` | 批量重命名工具窗口，支持正则式匹配，整理资源目录很方便。 |
+| `批量重命名丨Renamer` | 批量重命名资源和场景对象，支持正则匹配、自然排序和资源目标路径冲突提示。 |
 | `图片画布工具丨Image Canvas Tool` | 调整所选图片或目录中图片的画布，支持扩展到指定倍数、2 的幂或自定义尺寸；默认生成副本。 |
 | `材质优化器丨Material Optimizer` | 查看和删除材质中的 Keywords 和多余的 Properties，也可以迁移旧的 Property。 |
 

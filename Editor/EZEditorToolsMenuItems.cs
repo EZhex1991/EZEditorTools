@@ -16,7 +16,7 @@ namespace EZhex1991.EZEditorTools
         private const string Root = "EZEditorTools/";
 
         // SECTION_0
-        private const string LanguageRoot = Root + "Language/";
+        private const string LanguageRoot = Root + "语言丨Language/";
         private const string ChineseLanguageMenuName = "简体中文（仅对窗口生效）";
         private const string EnglishLanguageMenuName = "English (Window UI Only)";
 

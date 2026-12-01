@@ -150,6 +150,7 @@ namespace EZhex1991.EZEditorTools
             Add(result, "EZRenamerWindow", "Case.ToUpper", "转换为大写", "To Upper");
             Add(result, "EZRenamerWindow", "Case.ToLower", "转换为小写", "To Lower");
             Add(result, "EZRenamerWindow", "RenameAssets", "重命名资源", "Rename Assets");
+            Add(result, "EZRenamerWindow", "AssetNameConflicts", "以下目标资源路径存在重名冲突，请调整命名后再执行：\n{0}", "The following target asset paths conflict with existing or selected assets. Adjust the names before renaming:\n{0}");
             Add(result, "EZRenamerWindow", "AssetList", "资源列表 {0}", "Asset List {0}");
             Add(result, "EZRenamerWindow", "RenameSceneObjects", "重命名场景对象", "Rename Scene Objects");
             Add(result, "EZRenamerWindow", "SceneObjectList", "场景对象列表 {0}", "Scene Object List {0}");

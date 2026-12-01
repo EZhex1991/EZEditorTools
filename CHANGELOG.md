@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.0] - 2026-12-01
+
+### Changed
+
+- Use natural sorting for the Renamer asset list and warn about conflicting destination paths before renaming.
+- Preserve naming rules after renaming and place action buttons inside their expandable lists.
+- Updated the language menu to use a bilingual name.
+
 ## [1.6.0] - 2026-11-30
 
 ### Removed

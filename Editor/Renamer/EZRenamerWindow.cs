@@ -5,6 +5,7 @@
  */
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
@@ -59,7 +60,8 @@ namespace EZhex1991.EZEditorTools
                 assetList.Add(asset);
                 assetNameList.Add(GetAssetName(asset));
             }
-            assetNameList.Sort();
+            assetList.Sort((left, right) => EditorUtility.NaturalCompare(AssetDatabase.GetAssetPath(left), AssetDatabase.GetAssetPath(right)));
+            assetNameList.Sort(EditorUtility.NaturalCompare);
             foreach (string assetName in assetNameList)
             {
                 if (assetNameDict.ContainsKey(assetName)) assetNameDict[assetName]++;
@@ -149,6 +151,26 @@ namespace EZhex1991.EZEditorTools
             }
             EditorUtility.ClearProgressBar();
         }
+
+        private List<string> GetAssetNameConflicts()
+        {
+            var destinations = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+            var conflicts = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+            foreach (Object asset in assetList)
+            {
+                if (asset == null) continue;
+                string sourcePath = AssetDatabase.GetAssetPath(asset);
+                string directory = Path.GetDirectoryName(sourcePath)?.Replace('\\', '/');
+                if (string.IsNullOrEmpty(directory)) continue;
+                string extension = AssetDatabase.IsValidFolder(sourcePath) ? "" : Path.GetExtension(sourcePath);
+                string targetPath = directory + "/" + GetNewName(asset.name) + extension;
+                if (!destinations.Add(targetPath)) conflicts.Add(targetPath);
+                if (!string.Equals(sourcePath, targetPath, System.StringComparison.OrdinalIgnoreCase) &&
+                    (AssetDatabase.LoadMainAssetAtPath(targetPath) != null || File.Exists(targetPath) || Directory.Exists(targetPath)))
+                    conflicts.Add(targetPath);
+            }
+            return conflicts.OrderBy(path => path, Comparer<string>.Create(EditorUtility.NaturalCompare)).ToList();
+        }
         private void RenameSceneObjects()
         {
             EditorUtility.DisplayProgressBar(EZLocalization.Get<EZRenamerWindow>("Processing"), "", 0);
@@ -174,7 +196,6 @@ namespace EZhex1991.EZEditorTools
             EZLocalization.LanguageChanged += OnLanguageChanged;
             OnLanguageChanged();
             ResetConfigs();
-            GetObjects();
         }
         protected void OnDisable()
         {
@@ -196,8 +217,6 @@ namespace EZhex1991.EZEditorTools
             EditorGUILayout.Space();
             if (GUILayout.Button(EZLocalization.Get<EZRenamerWindow>("Reset")))
             {
-                assetList.Clear();
-                sceneObjectList.Clear();
                 ResetConfigs();
             }
             DrawConfig();
@@ -205,25 +224,31 @@ namespace EZhex1991.EZEditorTools
             scrollView = EditorGUILayout.BeginScrollView(scrollView);
 
             EditorGUILayout.Space();
-            if (GUILayout.Button(EZLocalization.Get<EZRenamerWindow>("RenameAssets")))
-            {
-                RenameAssets();
-                ResetConfigs();
-            }
+            List<string> conflicts = GetAssetNameConflicts();
             if (assetListFoldOut = EditorGUILayout.Foldout(assetListFoldOut, string.Format(EZLocalization.Get<EZRenamerWindow>("AssetList"), assetNameList.Count.ToString("(00)"))))
             {
+                if (conflicts.Count > 0)
+                    EditorGUILayout.HelpBox(string.Format(EZLocalization.Get<EZRenamerWindow>("AssetNameConflicts"), string.Join("\n", conflicts.ToArray())), MessageType.Warning);
+                using (new EditorGUI.DisabledScope(conflicts.Count > 0))
+                {
+                    if (GUILayout.Button(EZLocalization.Get<EZRenamerWindow>("RenameAssets")))
+                    {
+                        RenameAssets();
+                        GetObjects();
+                    }
+                }
                 if (collapse) DrawNameDict(assetNameDict);
                 else DrawNameList(assetNameList);
             }
 
             EditorGUILayout.Space();
-            if (GUILayout.Button(EZLocalization.Get<EZRenamerWindow>("RenameSceneObjects")))
-            {
-                RenameSceneObjects();
-                ResetConfigs();
-            }
             if (sceneObjectListFoldOut = EditorGUILayout.Foldout(sceneObjectListFoldOut, string.Format(EZLocalization.Get<EZRenamerWindow>("SceneObjectList"), sceneObjectNameList.Count.ToString("(00)"))))
             {
+                if (GUILayout.Button(EZLocalization.Get<EZRenamerWindow>("RenameSceneObjects")))
+                {
+                    RenameSceneObjects();
+                    GetObjects();
+                }
                 if (collapse) DrawNameDict(sceneObjectNameDict);
                 else DrawNameList(sceneObjectNameList);
             }
@@ -260,7 +285,7 @@ namespace EZhex1991.EZEditorTools
         }
         private void DrawNameDict(Dictionary<string, int> nameDict)
         {
-            foreach (var nameInfo in nameDict)
+            foreach (var nameInfo in nameDict.OrderBy(entry => entry.Key, Comparer<string>.Create(EditorUtility.NaturalCompare)))
             {
                 EditorGUILayout.BeginHorizontal();
                 GUILayout.Label(nameInfo.Value.ToString(), new GUILayoutOption[] { GUILayout.Width(20), });

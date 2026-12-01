@@ -12,7 +12,7 @@ Minimum supported Unity version: `2020.3.x`.
 
 All windows and features can be accessed from the `EZEditorTools` root menu in the Unity Editor. The following groups match the Sections in `EZMenuOrder`.
 
-The language can be switched between 简体中文 and English from `EZEditorTools/Language`. English is used by default. The selected language is saved locally in the editor and only affects localized window UI; menu names are not changed.
+The language can be switched between 简体中文 and English from `EZEditorTools/语言丨Language`. English is used by default. The selected language is saved locally in the editor and only affects localized window UI; menu names are not changed.
 
 ### Scene Object Active Toggle
 
@@ -35,7 +35,7 @@ The language can be switched between 简体中文 and English from `EZEditorTool
 
 | Menu name | Description |
 | --- | --- |
-| `批量重命名丨Renamer` | Batch-renames assets with regular-expression matching, useful for organizing asset directories. |
+| `批量重命名丨Renamer` | Batch-renames assets and scene objects, with regular-expression matching, natural asset sorting, and asset destination conflict warnings. |
 | `图片画布工具丨Image Canvas Tool` | Adjusts canvases for selected images or folders to a multiple, a power of two, or a custom size; creates copies by default. |
 | `材质优化器丨Material Optimizer` | Views and removes material keywords and redundant properties, and can migrate legacy properties. |
 
