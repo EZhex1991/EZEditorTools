@@ -36,6 +36,13 @@ namespace EZhex1991.EZEditorTools
             public bool IsSupported => IsSupportedExtension(path);
         }
 
+        private class FolderNode
+        {
+            public string path;
+            public readonly List<FolderNode> children = new List<FolderNode>();
+            public readonly List<TextureInfo> images = new List<TextureInfo>();
+        }
+
         private enum CanvasMode { Multiple4, Multiple5, Multiple6, Multiple8, Multiple10, Multiple12, PowerOfTwo, Custom }
         private static readonly int[] multiples = { 4, 5, 6, 8, 10, 12 };
 
@@ -50,6 +57,8 @@ namespace EZhex1991.EZEditorTools
         private ImagePivot pivot = ImagePivot.Center;
         private readonly List<TextureInfo> textures = new List<TextureInfo>();
         private readonly List<string> selectedFolders = new List<string>();
+        private readonly List<TextureInfo> selectedImages = new List<TextureInfo>();
+        private readonly List<FolderNode> folderRoots = new List<FolderNode>();
         private readonly Dictionary<string, bool> folderFoldouts = new Dictionary<string, bool>(System.StringComparer.OrdinalIgnoreCase);
         private Vector2 scrollPosition;
 
@@ -105,7 +114,9 @@ namespace EZhex1991.EZEditorTools
 
             EditorGUI.BeginChangeCheck();
             EditorGUILayout.LabelField(L("SourceSection"), EditorStyles.boldLabel);
+            EditorGUI.BeginChangeCheck();
             includeSubfolders = EditorGUILayout.Toggle(L("IncludeSubfolders"), includeSubfolders);
+            bool sourceChanged = EditorGUI.EndChangeCheck();
             EditorGUILayout.Space();
             EditorGUILayout.LabelField(L("CanvasSection"), EditorStyles.boldLabel);
             canvasMode = (CanvasMode)EditorGUILayout.Popup(L("CanvasMode"), (int)canvasMode,
@@ -137,7 +148,7 @@ namespace EZhex1991.EZEditorTools
             if (EditorGUI.EndChangeCheck())
             {
                 SavePreferences();
-                Refresh();
+                if (sourceChanged) Refresh();
             }
 
             EditorGUILayout.Space();
@@ -190,20 +201,9 @@ namespace EZhex1991.EZEditorTools
 
             TextureInfo textureToProcess = null;
             scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
-            foreach (TextureInfo info in textures.Where(item => item.sourceFolder == null))
+            foreach (TextureInfo info in selectedImages)
                 DrawTextureRow(info, false, ref textureToProcess);
-            foreach (string folder in selectedFolders)
-            {
-                bool expanded;
-                if (!folderFoldouts.TryGetValue(folder, out expanded)) expanded = true;
-                expanded = EditorGUILayout.Foldout(expanded, folder, true);
-                folderFoldouts[folder] = expanded;
-                if (expanded)
-                {
-                    foreach (TextureInfo info in textures.Where(item => item.sourceFolder == folder))
-                        DrawTextureRow(info, true, ref textureToProcess);
-                }
-            }
+            foreach (FolderNode root in folderRoots) DrawFolder(root, 0, ref textureToProcess);
             EditorGUILayout.EndScrollView();
 
             if (processAll)
@@ -216,13 +216,30 @@ namespace EZhex1991.EZEditorTools
             }
         }
 
-        private void DrawTextureRow(TextureInfo info, bool indent, ref TextureInfo textureToProcess)
+        private void DrawFolder(FolderNode folder, int depth, ref TextureInfo textureToProcess)
+        {
+            bool expanded;
+            folderFoldouts.TryGetValue(folder.path, out expanded);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Space(depth * 15);
+                expanded = EditorGUILayout.Foldout(expanded, depth == 0 ? folder.path : Path.GetFileName(folder.path), true);
+            }
+            folderFoldouts[folder.path] = expanded;
+            if (!expanded) return;
+            foreach (TextureInfo info in folder.images) DrawTextureRow(info, depth + 1, ref textureToProcess);
+            foreach (FolderNode child in folder.children) DrawFolder(child, depth + 1, ref textureToProcess);
+        }
+
+        private void DrawTextureRow(TextureInfo info, bool indent, ref TextureInfo textureToProcess) => DrawTextureRow(info, indent ? 1 : 0, ref textureToProcess);
+
+        private void DrawTextureRow(TextureInfo info, int indent, ref TextureInfo textureToProcess)
         {
             Color contentColor = GUI.contentColor;
             if (NeedsProcessing(info)) GUI.contentColor = Color.red;
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (indent) GUILayout.Space(15);
+                if (indent > 0) GUILayout.Space(indent * 15);
                 EditorGUILayout.LabelField(info.path, GUILayout.MinWidth(100));
                 EditorGUILayout.LabelField(info.width.ToString(), GUILayout.Width(60));
                 EditorGUILayout.LabelField(info.height.ToString(), GUILayout.Width(60));
@@ -265,32 +282,38 @@ namespace EZhex1991.EZEditorTools
         {
             textures.Clear();
             selectedFolders.Clear();
+            selectedImages.Clear();
+            folderRoots.Clear();
             hasSelectedFolder = false;
             hasSelectedImage = false;
             string[] selectedPaths = Selection.objects.Select(AssetDatabase.GetAssetPath)
                 .Where(path => !string.IsNullOrEmpty(path)).Distinct(System.StringComparer.OrdinalIgnoreCase).ToArray();
             string[] folders = selectedPaths.Where(AssetDatabase.IsValidFolder).OrderBy(path => path.Length).ToArray();
+            var seen = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             foreach (string selectedPath in folders)
             {
                 hasSelectedFolder = true;
+                if (includeSubfolders && selectedFolders.Any(parent => selectedPath.StartsWith(parent + "/", System.StringComparison.OrdinalIgnoreCase))) continue;
                 selectedFolders.Add(selectedPath);
                 HashSet<string> assetPaths = new HashSet<string>();
                 AddAssetPaths(AssetDatabase.FindAssets("t:Texture2D", new[] { selectedPath }), assetPaths);
                 AddAssetPaths(AssetDatabase.FindAssets("t:Sprite", new[] { selectedPath }), assetPaths);
                 foreach (string path in assetPaths)
                 {
-                    if (includeSubfolders || IsDirectChild(path, selectedPath)) AddTextureInfo(path, selectedPath);
+                    if ((includeSubfolders || IsDirectChild(path, selectedPath)) && seen.Add(path)) AddTextureInfo(path, selectedPath);
                 }
             }
             foreach (Object selectedObject in Selection.objects)
                 if (selectedObject is Texture2D || selectedObject is Sprite)
                 {
                     hasSelectedImage = true;
-                    AddTextureInfo(AssetDatabase.GetAssetPath(selectedObject), null);
+                    string path = AssetDatabase.GetAssetPath(selectedObject);
+                    if (seen.Add(path)) AddTextureInfo(path, null);
                 }
 
             textures.Sort((left, right) => EditorUtility.NaturalCompare(left.path, right.path));
             selectedFolders.Sort(EditorUtility.NaturalCompare);
+            BuildFolderTree();
             Repaint();
         }
 
@@ -304,7 +327,7 @@ namespace EZhex1991.EZEditorTools
                 Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
                 texture = sprite == null ? null : sprite.texture;
             }
-            if (texture == null || textures.Any(info => info.path == path)) return;
+            if (texture == null) return;
 
             textures.Add(new TextureInfo
             {
@@ -313,6 +336,38 @@ namespace EZhex1991.EZEditorTools
                 height = texture.height,
                 sourceFolder = sourceFolder
             });
+        }
+
+        private void BuildFolderTree()
+        {
+            var nodes = new Dictionary<string, FolderNode>(System.StringComparer.OrdinalIgnoreCase);
+            foreach (string path in selectedFolders)
+            {
+                var node = new FolderNode { path = path };
+                nodes[path] = node;
+                folderRoots.Add(node);
+            }
+            foreach (TextureInfo info in textures)
+            {
+                if (info.sourceFolder == null) { selectedImages.Add(info); continue; }
+                string directory = Path.GetDirectoryName(info.path).Replace('\\', '/');
+                FolderNode node = nodes[info.sourceFolder];
+                string relative = directory.Length > info.sourceFolder.Length ? directory.Substring(info.sourceFolder.Length + 1) : "";
+                foreach (string part in relative.Split(new[] { '/' }, System.StringSplitOptions.RemoveEmptyEntries))
+                {
+                    string childPath = node.path + "/" + part;
+                    FolderNode child;
+                    if (!nodes.TryGetValue(childPath, out child))
+                    {
+                        child = new FolderNode { path = childPath };
+                        nodes.Add(childPath, child);
+                        node.children.Add(child);
+                    }
+                    node = child;
+                }
+                node.images.Add(info);
+            }
+            foreach (FolderNode node in nodes.Values) node.children.Sort((a, b) => EditorUtility.NaturalCompare(a.path, b.path));
         }
 
         private static bool IsDirectChild(string path, string folderPath)
@@ -340,6 +395,7 @@ namespace EZhex1991.EZEditorTools
                 Vector2Int size = GetTargetSize(info);
                 if (ProcessTexture(info, fillColor, pivot, size.x, size.y, overwriteOriginal, outputFolders)) succeeded++;
             }
+            if (succeeded > 0) AssetDatabase.Refresh();
             int failed = candidates.Length - succeeded;
             int skipped = all.Length - candidates.Length;
             Refresh();
@@ -369,6 +425,8 @@ namespace EZhex1991.EZEditorTools
                     source = sprite == null ? null : sprite.texture;
                 }
                 if (source == null) return false;
+                if (source.width != info.width || source.height != info.height)
+                    throw new IOException("Imported texture dimensions changed. Refresh the image list and try again.");
                 if (width == source.width && height == source.height) return false;
 
                 target = new Texture2D(width, height, TextureFormat.RGBA32, false);
@@ -388,7 +446,8 @@ namespace EZhex1991.EZEditorTools
                 int destinationY = Mathf.Max(0, offsetY);
                 int copyWidth = Mathf.Min(source.width - sourceX, width - destinationX);
                 int copyHeight = Mathf.Min(source.height - sourceY, height - destinationY);
-                target.SetPixels(destinationX, destinationY, copyWidth, copyHeight, source.GetPixels(sourceX, sourceY, copyWidth, copyHeight));
+                if (copyWidth > 0 && copyHeight > 0)
+                    target.SetPixels(destinationX, destinationY, copyWidth, copyHeight, source.GetPixels(sourceX, sourceY, copyWidth, copyHeight));
                 target.Apply();
 
                 string outputPath = info.path;
@@ -419,8 +478,6 @@ namespace EZhex1991.EZEditorTools
                 byte[] encoded = EncodeTexture(target, outputPath);
                 using (FileStream output = new FileStream(outputPath, overwrite ? FileMode.Create : FileMode.CreateNew, FileAccess.Write))
                     output.Write(encoded, 0, encoded.Length);
-                if (!overwrite && info.sourceFolder != null) AssetDatabase.Refresh();
-                AssetDatabase.ImportAsset(outputPath, ImportAssetOptions.ForceUpdate);
                 return true;
             }
             catch (System.Exception exception)
