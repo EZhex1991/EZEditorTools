@@ -135,21 +135,40 @@ namespace EZhex1991.EZEditorTools
 
         private void RenameAssets()
         {
-            EditorUtility.DisplayProgressBar(EZLocalization.Get<EZRenamerWindow>("Processing"), "", 0);
-            int process = 0;
+            var operations = new List<(string path, string oldName, string newName)>();
             foreach (Object obj in assetList)
             {
-                string oldValue = obj.name;
-                string newValue = GetNewName(oldValue);
-                if (showLog) Debug.LogFormat("rename -> \t{0}\nto -> \t{1}", oldValue, newValue);
-                EditorUtility.DisplayProgressBar(EZLocalization.Get<EZRenamerWindow>("Processing"), oldValue, process++ / assetList.Count);
-                string error = AssetDatabase.RenameAsset(AssetDatabase.GetAssetPath(obj), newValue);
-                if (error != string.Empty)
+                if (obj == null) continue;
+                string oldName = obj.name;
+                string newName = GetNewName(oldName);
+                if (oldName == newName) continue;
+                operations.Add((AssetDatabase.GetAssetPath(obj), oldName, newName));
+            }
+
+            try
+            {
+                EditorUtility.DisplayProgressBar(EZLocalization.Get<EZRenamerWindow>("Processing"), "", 0);
+                AssetDatabase.StartAssetEditing();
+                try
                 {
-                    Debug.Log(error);
+                    for (int i = 0; i < operations.Count; i++)
+                    {
+                        var operation = operations[i];
+                        if (showLog) Debug.LogFormat("rename -> \t{0}\nto -> \t{1}", operation.oldName, operation.newName);
+                        EditorUtility.DisplayProgressBar(EZLocalization.Get<EZRenamerWindow>("Processing"), operation.oldName, (float)i / operations.Count);
+                        string error = AssetDatabase.RenameAsset(operation.path, operation.newName);
+                        if (error != string.Empty) Debug.Log(error);
+                    }
+                }
+                finally
+                {
+                    AssetDatabase.StopAssetEditing();
                 }
             }
-            EditorUtility.ClearProgressBar();
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
         }
 
         private List<string> GetAssetNameConflicts()

@@ -122,9 +122,7 @@ namespace EZhex1991.EZEditorTools.Build
                 string rootPath = AssetDatabase.GetAssetPath(bundleInfo.directory);
                 if (!AssetDatabase.IsValidFolder(rootPath)) continue;
 
-                string bundleName = string.IsNullOrEmpty(bundleInfo.bundleName)
-                    ? GetDefaultBundleName(rootPath)
-                    : bundleInfo.bundleName;
+                string bundleName = GetDefaultBundleName(rootPath);
                 switch (bundleInfo.buildMode)
                 {
                     case BundleBuildMode.Single:
@@ -150,9 +148,7 @@ namespace EZhex1991.EZEditorTools.Build
 
         public static string GetDefaultBundleName(string folderPath)
         {
-            folderPath = folderPath.Replace('\\', '/').TrimEnd('/');
-            int separatorIndex = folderPath.LastIndexOf('/');
-            return separatorIndex >= 0 ? folderPath.Substring(separatorIndex + 1) : folderPath;
+            return folderPath.Replace('\\', '/').TrimEnd('/').Replace('/', '_');
         }
 
         private static void AddBuild(List<AssetBundleBuild> buildList, string bundleName, string directory, string filePattern, SearchOption searchOption)

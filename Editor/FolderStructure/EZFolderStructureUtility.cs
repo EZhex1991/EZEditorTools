@@ -82,10 +82,9 @@ namespace EZhex1991.EZEditorTools
             return false;
         }
 
-        public static string MoveAsset(EZFolderMove move)
+        public static string EnsureDestinationFolder(EZFolderMove move)
         {
-            string error = EnsureFolder(Path.GetDirectoryName(move.destination).Replace('\\', '/'));
-            return string.IsNullOrEmpty(error) ? AssetDatabase.MoveAsset(move.source, move.destination) : error;
+            return EnsureFolder(Path.GetDirectoryName(move.destination).Replace('\\', '/'));
         }
 
         private static string EnsureFolder(string folder)

@@ -390,12 +390,63 @@ namespace EZhex1991.EZEditorTools
 
             int succeeded = 0;
             var outputFolders = new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
-            foreach (TextureInfo info in candidates)
+            var restoreReadable = new List<string>();
+            try
             {
-                Vector2Int size = GetTargetSize(info);
-                if (ProcessTexture(info, fillColor, pivot, size.x, size.y, overwriteOriginal, outputFolders)) succeeded++;
+                AssetDatabase.StartAssetEditing();
+                try
+                {
+                    foreach (TextureInfo info in candidates)
+                    {
+                        TextureImporter importer = AssetImporter.GetAtPath(info.path) as TextureImporter;
+                        if (importer == null || importer.isReadable) continue;
+                        restoreReadable.Add(info.path);
+                        importer.isReadable = true;
+                        AssetDatabase.WriteImportSettingsIfDirty(info.path);
+                        AssetDatabase.ImportAsset(info.path, ImportAssetOptions.ForceUpdate);
+                    }
+                }
+                finally
+                {
+                    AssetDatabase.StopAssetEditing();
+                }
+
+                foreach (TextureInfo info in candidates)
+                {
+                    Vector2Int size = GetTargetSize(info);
+                    if (ProcessTexture(info, fillColor, pivot, size.x, size.y, overwriteOriginal, outputFolders)) succeeded++;
+                }
             }
-            if (succeeded > 0) AssetDatabase.Refresh();
+            finally
+            {
+                if (restoreReadable.Count > 0)
+                {
+                    AssetDatabase.StartAssetEditing();
+                    try
+                    {
+                        foreach (string path in restoreReadable)
+                        {
+                            try
+                            {
+                                TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                                if (importer == null) continue;
+                                importer.isReadable = false;
+                                AssetDatabase.WriteImportSettingsIfDirty(path);
+                                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                            }
+                            catch (System.Exception exception)
+                            {
+                                Debug.LogError($"Failed to restore readability for '{path}': {exception.Message}");
+                            }
+                        }
+                    }
+                    finally
+                    {
+                        AssetDatabase.StopAssetEditing();
+                    }
+                }
+                if (succeeded > 0) AssetDatabase.Refresh();
+            }
             int failed = candidates.Length - succeeded;
             int skipped = all.Length - candidates.Length;
             Refresh();
@@ -406,18 +457,10 @@ namespace EZhex1991.EZEditorTools
         {
             if (!info.IsSupported) return false;
 
-            TextureImporter importer = AssetImporter.GetAtPath(info.path) as TextureImporter;
-            bool restoreReadable = importer != null && !importer.isReadable;
             Texture2D target = null;
 
             try
             {
-                if (restoreReadable)
-                {
-                    importer.isReadable = true;
-                    importer.SaveAndReimport();
-                }
-
                 Texture2D source = AssetDatabase.LoadAssetAtPath<Texture2D>(info.path);
                 if (source == null)
                 {
@@ -488,15 +531,6 @@ namespace EZhex1991.EZEditorTools
             finally
             {
                 if (target != null) DestroyImmediate(target);
-                if (restoreReadable)
-                {
-                    importer = AssetImporter.GetAtPath(info.path) as TextureImporter;
-                    if (importer != null)
-                    {
-                        importer.isReadable = false;
-                        importer.SaveAndReimport();
-                    }
-                }
             }
         }
 

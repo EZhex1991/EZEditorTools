@@ -25,6 +25,10 @@ namespace EZhex1991.EZEditorTools.Build
         private SerializedProperty m_BundleList;
 
         private ReorderableList bundleList;
+        private const float SourceWidth = 120f;
+        private const float FilePatternWidth = 80f;
+        private const float BuildModeWidth = 100f;
+        private const float ColumnSpacing = 5f;
 
         void OnEnable()
         {
@@ -73,8 +77,7 @@ namespace EZhex1991.EZEditorTools.Build
             EditorGUILayout.LabelField("Build Options", EditorStyles.boldLabel);
             DrawBuildOptions();
 
-            EZEditorGUIUtility.DoLayoutReorderableList(bundleList);
-            HandleBundleListDragAndDrop();
+            DrawBundleList();
 
             EditorGUILayout.LabelField("Copy Lists", EditorStyles.boldLabel);
             EZBuilderGUIUtility.DrawPreBuildCopyListHelpBox();
@@ -137,14 +140,32 @@ namespace EZhex1991.EZEditorTools.Build
             rect = EZEditorGUIUtility.CalcReorderableListHeaderRect(rect, bundleList);
             rect.y += 1;
 
-            float width = Mathf.Min(100, rect.width / 4); float residue = (rect.width - width * 4) / 10; float margin = 5;
-            EditorGUI.LabelField(new Rect(rect.x, rect.y, width + residue - margin, rect.height), "Bundle Name");
-            rect.x += width + residue;
-            EditorGUI.LabelField(new Rect(rect.x, rect.y, width + residue - margin, rect.height), "File Pattern");
-            rect.x += width + residue;
-            EditorGUI.LabelField(new Rect(rect.x, rect.y, width + residue - margin, rect.height), "Build Mode");
-            rect.x += width + residue;
-            EditorGUI.LabelField(new Rect(rect.x, rect.y, width + residue * 7 - margin, rect.height), "Source");
+            EditorGUI.LabelField(new Rect(rect.x, rect.y, SourceWidth, rect.height), "Source");
+            rect.x += SourceWidth + ColumnSpacing;
+            EditorGUI.LabelField(new Rect(rect.x, rect.y, FilePatternWidth, rect.height), "File Pattern");
+            rect.x += FilePatternWidth + ColumnSpacing;
+            EditorGUI.LabelField(new Rect(rect.x, rect.y, BuildModeWidth, rect.height), "Build Mode");
+            rect.x += BuildModeWidth + ColumnSpacing;
+            EditorGUI.LabelField(new Rect(rect.x, rect.y, GetBundleNameWidth(rect), rect.height), "Bundle Name");
+        }
+
+        private void DrawBundleList()
+        {
+            Rect foldoutRect = EditorGUILayout.GetControlRect();
+            Rect countRect = new Rect(foldoutRect.xMax - EZEditorGUIUtility.countRectWidth, foldoutRect.y + 2,
+                EZEditorGUIUtility.countRectWidth, foldoutRect.height);
+            int count = EditorGUI.DelayedIntField(countRect, GUIContent.none, bundleList.count);
+            if (count != bundleList.count) m_BundleList.arraySize = count;
+            foldoutRect.width -= EZEditorGUIUtility.countRectWidth;
+            m_BundleList.isExpanded = EditorGUI.Foldout(foldoutRect, m_BundleList.isExpanded, m_BundleList.displayName, true);
+            if (!m_BundleList.isExpanded)
+            {
+                HandleBundleListDragAndDrop(foldoutRect);
+                return;
+            }
+
+            bundleList.DoLayoutList();
+            HandleBundleListDragAndDrop(GUILayoutUtility.GetLastRect());
         }
         private void DrawBundleListElement(Rect rect, int index, bool isActive, bool isFocused)
         {
@@ -152,38 +173,33 @@ namespace EZhex1991.EZEditorTools.Build
             rect.y += 1; rect.height = EditorGUIUtility.singleLineHeight;
 
             SerializedProperty m_BundleInfo = m_BundleList.GetArrayElementAtIndex(index);
-            SerializedProperty m_BundleName = m_BundleInfo.FindPropertyRelative("bundleName");
             SerializedProperty m_FilePattern = m_BundleInfo.FindPropertyRelative("filePattern");
             SerializedProperty m_BuildMode = m_BundleInfo.FindPropertyRelative("buildMode");
             SerializedProperty m_Directory = m_BundleInfo.FindPropertyRelative("directory");
 
-            if (m_Directory.objectReferenceValue != null && string.IsNullOrEmpty(m_BundleName.stringValue))
-            {
-                m_BundleName.stringValue = EZBundleBuilder.GetDefaultBundleName(AssetDatabase.GetAssetPath(m_Directory.objectReferenceValue));
-            }
+            string bundleName = m_Directory.objectReferenceValue != null
+                ? EZBundleBuilder.GetDefaultBundleName(AssetDatabase.GetAssetPath(m_Directory.objectReferenceValue))
+                : "";
 
-            float width = Mathf.Min(100, rect.width / 4); float residue = (rect.width - width * 4) / 10; float margin = 5;
-            EditorGUI.PropertyField(new Rect(rect.x, rect.y, width + residue - margin, rect.height), m_BundleName, GUIContent.none);
-            rect.x += width + residue;
-            EditorGUI.PropertyField(new Rect(rect.x, rect.y, width + residue - margin, rect.height), m_FilePattern, GUIContent.none);
-            rect.x += width + residue;
-            EditorGUI.PropertyField(new Rect(rect.x, rect.y, width + residue - margin, rect.height), m_BuildMode, GUIContent.none);
-            rect.x += width + residue;
-            EditorGUI.PropertyField(new Rect(rect.x, rect.y, width + residue * 7 - margin, rect.height), m_Directory, GUIContent.none);
+            EditorGUI.PropertyField(new Rect(rect.x, rect.y, SourceWidth, rect.height), m_Directory, GUIContent.none);
+            rect.x += SourceWidth + ColumnSpacing;
+            EditorGUI.PropertyField(new Rect(rect.x, rect.y, FilePatternWidth, rect.height), m_FilePattern, GUIContent.none);
+            rect.x += FilePatternWidth + ColumnSpacing;
+            EditorGUI.PropertyField(new Rect(rect.x, rect.y, BuildModeWidth, rect.height), m_BuildMode, GUIContent.none);
+            rect.x += BuildModeWidth + ColumnSpacing;
+            EditorGUI.LabelField(new Rect(rect.x, rect.y, GetBundleNameWidth(rect), rect.height), bundleName);
         }
 
-        private void HandleBundleListDragAndDrop()
+        private static float GetBundleNameWidth(Rect rect)
+        {
+            return Mathf.Max(0f, rect.width - SourceWidth - FilePatternWidth - BuildModeWidth - ColumnSpacing * 3);
+        }
+
+        private void HandleBundleListDragAndDrop(Rect dropRect)
         {
             Event current = Event.current;
             if (current.type != EventType.DragUpdated && current.type != EventType.DragPerform) return;
 
-            Rect lastRect = GUILayoutUtility.GetLastRect();
-            Rect dropRect = lastRect;
-            if (m_BundleList.isExpanded)
-            {
-                dropRect.y -= bundleList.GetHeight() - lastRect.height;
-                dropRect.height = bundleList.GetHeight();
-            }
             if (!dropRect.Contains(current.mousePosition)) return;
 
             Object[] directories = System.Array.FindAll(DragAndDrop.objectReferences, obj =>
@@ -209,7 +225,6 @@ namespace EZhex1991.EZEditorTools.Build
             for (int i = 0; i < directories.Length; i++)
             {
                 SerializedProperty bundleInfo = m_BundleList.GetArrayElementAtIndex(startIndex + i);
-                bundleInfo.FindPropertyRelative("bundleName").stringValue = EZBundleBuilder.GetDefaultBundleName(AssetDatabase.GetAssetPath(directories[i]));
                 bundleInfo.FindPropertyRelative("filePattern").stringValue = "*.*";
                 bundleInfo.FindPropertyRelative("buildMode").enumValueIndex = (int)BundleBuildMode.Single;
                 bundleInfo.FindPropertyRelative("directory").objectReferenceValue = directories[i];

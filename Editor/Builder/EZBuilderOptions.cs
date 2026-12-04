@@ -31,7 +31,6 @@ namespace EZhex1991.EZEditorTools.Build
     [Serializable]
     public class BundleInfo
     {
-        public string bundleName = "";
         public string filePattern = "*.*";
         public BundleBuildMode buildMode = BundleBuildMode.Single;
         public DefaultAsset directory;

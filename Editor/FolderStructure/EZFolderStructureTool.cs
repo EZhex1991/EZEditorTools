@@ -94,9 +94,10 @@ namespace EZhex1991.EZEditorTools
 
             Action onCompleted = CurrentView.CreateCompletionAction();
             int count = 0;
+            // Create folders before pausing imports so subsequent folder checks see them.
             foreach (EZFolderMove move in moves.ToArray())
             {
-                string error = EZFolderStructureUtility.MoveAsset(move);
+                string error = EZFolderStructureUtility.EnsureDestinationFolder(move);
                 if (!string.IsNullOrEmpty(error))
                 {
                     Debug.LogError(string.Format(L("Failed"), move.source, error));
@@ -104,7 +105,34 @@ namespace EZhex1991.EZEditorTools
                     Refresh();
                     return;
                 }
-                count++;
+            }
+
+            EZFolderMove failedMove = null;
+            string moveError = null;
+            AssetDatabase.StartAssetEditing();
+            try
+            {
+                foreach (EZFolderMove move in moves.ToArray())
+                {
+                    moveError = AssetDatabase.MoveAsset(move.source, move.destination);
+                    if (!string.IsNullOrEmpty(moveError))
+                    {
+                        failedMove = move;
+                        break;
+                    }
+                    count++;
+                }
+            }
+            finally
+            {
+                AssetDatabase.StopAssetEditing();
+            }
+            if (failedMove != null)
+            {
+                Debug.LogError(string.Format(L("Failed"), failedMove.source, moveError));
+                EditorUtility.DisplayDialog(L("Title"), string.Format(L("Failed"), failedMove.source, moveError), "OK");
+                Refresh();
+                return;
             }
             onCompleted?.Invoke();
             Refresh();
