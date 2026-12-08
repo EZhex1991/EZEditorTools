@@ -31,7 +31,6 @@ namespace EZhex1991.EZEditorTools
                     property.isExpanded = EditorGUI.Foldout(new Rect(position) { width = 0 }, property.isExpanded, GUIContent.none);
                     if (property.isExpanded)
                     {
-                        EditorGUI.indentLevel++;
                         EditorGUILayout.BeginVertical(EditorStyles.helpBox);
                         if (property.type == "PPtr<$Material>")
                         {
@@ -44,7 +43,6 @@ namespace EZhex1991.EZEditorTools
                             nestedEditor.OnInspectorGUI();
                         }
                         EditorGUILayout.EndVertical();
-                        EditorGUI.indentLevel--;
                     }
                 }
             }
@@ -91,9 +89,9 @@ namespace EZhex1991.EZEditorTools
                     if (property.isExpanded)
                     {
                         serializedObject.Update();
-                        EditorGUI.indentLevel++;
+                        EditorGUILayout.BeginVertical(EditorStyles.helpBox);
                         OnNestedEditorGUI(position, property, label);
-                        EditorGUI.indentLevel--;
+                        EditorGUILayout.EndVertical();
                         serializedObject.ApplyModifiedProperties();
                     }
                 }
