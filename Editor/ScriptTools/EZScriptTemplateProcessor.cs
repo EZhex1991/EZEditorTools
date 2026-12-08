@@ -6,6 +6,7 @@
 using System.IO;
 using System;
 using System.Text.RegularExpressions;
+using UnityEngine;
 
 namespace EZhex1991.EZEditorTools
 {
@@ -22,22 +23,49 @@ namespace EZhex1991.EZEditorTools
 
         private static void OnWillCreateAsset(string metaPath)
         {
-            string filePath = metaPath.Replace(".meta", "");
+            if (!settings.enableOnCreate) return;
+            if (string.IsNullOrEmpty(metaPath) || !metaPath.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) return;
+
+            string filePath = metaPath.Substring(0, metaPath.Length - ".meta".Length);
+            if (!File.Exists(filePath)) return;
+
             Replace(filePath);
         }
 
         public static void Replace(string filePath)
         {
+            if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath)) return;
             if (GetFileType(filePath) == FileType.Script)
             {
-                string content = File.ReadAllText(filePath);
-                content = content.Replace("#SCRIPTNAME#", Path.GetFileNameWithoutExtension(filePath));
-                content = content.Replace("#CREATETIME#", System.DateTime.Now.ToString(settings.timeFormat));
-                foreach (EZScriptTemplateSettings.Pattern pattern in settings.patternList)
+                string content;
+                try
                 {
-                    if (!string.IsNullOrEmpty(pattern.Key) && !string.IsNullOrEmpty(pattern.Value)) content = content.Replace(pattern.Key, pattern.Value);
+                    content = File.ReadAllText(filePath);
                 }
-                File.WriteAllText(filePath, content);
+                catch (Exception exception)
+                {
+                    Debug.LogWarning($"Failed to read script template file '{filePath}': {exception.Message}");
+                    return;
+                }
+
+                content = content.Replace("#SCRIPTNAME#", Path.GetFileNameWithoutExtension(filePath));
+                content = content.Replace("#CREATETIME#", DateTime.Now.ToString(settings.timeFormat));
+                if (settings.patternList != null)
+                {
+                    foreach (EZScriptTemplateSettings.Pattern pattern in settings.patternList)
+                    {
+                        if (pattern != null && !string.IsNullOrEmpty(pattern.Key) && !string.IsNullOrEmpty(pattern.Value))
+                            content = content.Replace(pattern.Key, pattern.Value);
+                    }
+                }
+                try
+                {
+                    File.WriteAllText(filePath, content);
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogWarning($"Failed to write script template file '{filePath}': {exception.Message}");
+                }
             }
         }
 

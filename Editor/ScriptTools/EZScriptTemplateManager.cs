@@ -24,6 +24,7 @@ namespace EZhex1991.EZEditorTools
         private SerializedObject serializedObject;
         private SerializedProperty m_TimeFormat;
         private SerializedProperty m_FileExtensions;
+        private SerializedProperty m_EnableOnCreate;
         private SerializedProperty m_PatternList;
 
         public void OnEnable()
@@ -34,6 +35,7 @@ namespace EZhex1991.EZEditorTools
             serializedObject = new SerializedObject(this);
             m_TimeFormat = serializedObject.FindProperty("settings.timeFormat");
             m_FileExtensions = serializedObject.FindProperty("settings.fileExtensions");
+            m_EnableOnCreate = serializedObject.FindProperty("settings.enableOnCreate");
             m_PatternList = serializedObject.FindProperty("settings.patternList");
             GetUnityTemplates();
             GetSelectedTemplates();
@@ -83,6 +85,7 @@ namespace EZhex1991.EZEditorTools
         protected void DrawPatternList()
         {
             EditorGUILayout.LabelField(L("Patterns"), EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(m_EnableOnCreate, new GUIContent(L("EnableOnCreate")));
             EditorGUILayout.LabelField("00 #SCRIPTNAME#", "System.IO.Path.GetFileNameWithoutExtension(filePath)");
             EditorGUILayout.PropertyField(m_TimeFormat, new GUIContent("01 #CREATETIME#"));
             EditorGUILayout.PropertyField(m_PatternList, new GUIContent(L("CustomPatterns")), true);
@@ -140,7 +143,11 @@ namespace EZhex1991.EZEditorTools
                 }
             }
             EditorGUI.EndDisabledGroup();
-            if (GUILayout.Button(L("OpenTemplateFolder")))
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.LabelField(L("TemplateDirectory"), GUILayout.Width(80));
+            EditorGUILayout.SelectableLabel(UnityScriptTemplatesDirPath, EditorStyles.textField,
+                GUILayout.Height(EditorGUIUtility.singleLineHeight));
+            if (GUILayout.Button(L("Open"), GUILayout.Width(60)))
             {
                 try
                 {
@@ -151,6 +158,7 @@ namespace EZhex1991.EZEditorTools
                     Debug.LogException(e);
                 }
             }
+            EditorGUILayout.EndHorizontal();
         }
         protected void DrawDeleteTemplateButton(string tplName)
         {

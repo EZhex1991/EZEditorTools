@@ -37,6 +37,7 @@ namespace EZhex1991.EZEditorTools
 
         public string timeFormat = "yyyy-MM-dd HH:mm:ss";
         public string fileExtensions = ".cs, .lua, .txt, .shader, .cginc, .uxml, .uss, .asmdef";
+        public bool enableOnCreate = false;
 
         [Serializable]
         public class Pattern

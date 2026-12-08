@@ -210,6 +210,7 @@ namespace EZhex1991.EZEditorTools
             Add(result, "EZScriptTemplateManager", "Title", "脚本模板管理器", "Script Template Manager");
             Add(result, "EZScriptTemplateManager", "TemplateList", "模板列表", "Template List");
             Add(result, "EZScriptTemplateManager", "Patterns", "替换规则", "Patterns");
+            Add(result, "EZScriptTemplateManager", "EnableOnCreate", "创建时自动替换", "Enable On Create");
             Add(result, "EZScriptTemplateManager", "CustomPatterns", "自定义规则", "Custom Patterns");
             Add(result, "EZScriptTemplateManager", "FileExtensions", "文件扩展名", "File Extensions");
             Add(result, "EZScriptTemplateManager", "ApplyPatterns", "对选中文件应用规则", "Apply Patterns to Selected Files");
@@ -222,6 +223,8 @@ namespace EZhex1991.EZEditorTools
             Add(result, "EZScriptTemplateManager", "NoTemplatesSelected", "未选择模板文件", "No Template Files Selected");
             Add(result, "EZScriptTemplateManager", "AddSelectedTemplates", "添加选中的模板", "Add Selected Templates");
             Add(result, "EZScriptTemplateManager", "OpenTemplateFolder", "打开模板目录", "Open Template Folder");
+            Add(result, "EZScriptTemplateManager", "TemplateDirectory", "模板目录", "Template Directory");
+            Add(result, "EZScriptTemplateManager", "Open", "打开", "Open");
             Add(result, "EZScriptTemplateManager", "Delete", "删除", "Delete");
         }
 
