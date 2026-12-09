@@ -4,7 +4,7 @@
 
 ### Removed
 
-- Removed Asset Reference Viewer. It only searched loaded scenes and forward dependencies; use a project-wide reference tool for reverse lookups.
+- Removed Asset Reference Viewer. It only searched loaded scenes and forward dependencies; use a project-wide reference tool such as [FR2 (Find Reference 2)](https://assetstore.unity.com/packages/tools/utilities/find-reference-2-59092) for reverse lookups.
 
 ## [1.8.0] - 2026-12-01
 
