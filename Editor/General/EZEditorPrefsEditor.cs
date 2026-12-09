@@ -77,7 +77,6 @@ namespace EZhex1991.EZEditorTools
             AddKnownKey(EZEditorPreferenceKeys.ImageCanvasIncludeSubfolders, ValueType.Int);
             AddKnownKey(EZEditorPreferenceKeys.ImageCanvasFillColor, ValueType.String);
             AddKnownKey(EZEditorPreferenceKeys.ImageCanvasPivot, ValueType.String);
-            AddKnownKey(EZEditorPreferenceKeys.AssetReferenceDependenciesRecursive, ValueType.Int);
             AddKnownKey(EZEditorPreferenceKeys.MaterialPropertyName1, ValueType.String);
             AddKnownKey(EZEditorPreferenceKeys.MaterialPropertyName2, ValueType.String);
         }
@@ -90,7 +89,7 @@ namespace EZhex1991.EZEditorTools
 
         private static bool IsKnownIntKey(string key)
         {
-            return key == EZEditorPreferenceKeys.Language || key == EZEditorPreferenceKeys.HierarchyToggleEnabled || key == EZEditorPreferenceKeys.AssetReferenceDependenciesRecursive || key == EZEditorPreferenceKeys.ImageCanvasIncludeSubfolders;
+            return key == EZEditorPreferenceKeys.Language || key == EZEditorPreferenceKeys.HierarchyToggleEnabled || key == EZEditorPreferenceKeys.ImageCanvasIncludeSubfolders;
         }
 
         private bool ContainsKey(string key)

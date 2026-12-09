@@ -112,9 +112,6 @@ namespace EZhex1991.EZEditorTools
         private static void ShowMaterialOptimizer() => EditorWindow.GetWindow<EZMaterialOptimizer>().Show();
 
         // SECTION_4
-        [MenuItem(Root + "资源引用查看器丨Asset Reference Viewer", false, (int)EZMenuOrder.AssetReferenceViewer)]
-        private static void ShowAssetReferenceViewer() => EditorWindow.GetWindow<EZAssetReferenceViewer>().Show();
-
         [MenuItem(Root + "对应物体查看器丨Corresponding Object Viewer", false, (int)EZMenuOrder.CorrespondingObjectViewer)]
         private static void ShowCorrespondingObjectViewer() => EditorWindow.GetWindow<EZCorrespondingObjectViewer>().Show();
 

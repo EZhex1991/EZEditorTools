@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Removed
+
+- Removed Asset Reference Viewer. It only searched loaded scenes and forward dependencies; use a project-wide reference tool for reverse lookups.
+
 ## [1.8.0] - 2026-12-01
 
 ### Added

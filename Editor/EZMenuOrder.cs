@@ -31,7 +31,6 @@ namespace EZhex1991.EZEditorTools
         ImageCanvasTool,
 
         _____SECTION_4_____ = _____SECTION_0_____ + 400,
-        AssetReferenceViewer,
         CorrespondingObjectViewer,
         FontReferenceViewer,
         HierachyDiffChecker,

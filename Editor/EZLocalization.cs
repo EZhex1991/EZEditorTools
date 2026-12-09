@@ -66,7 +66,6 @@ namespace EZhex1991.EZEditorTools
             AddEZHierachyDiffCheckerTexts(result);
             AddEZFontReferenceViewerTexts(result);
             AddEZCorrespondingObjectViewerTexts(result);
-            AddEZAssetReferenceViewerTexts(result);
             AddEZMaterialOptimizerTexts(result);
             AddEZPlayerPrefsEditorTexts(result);
             AddEZEditorPrefsEditorTexts(result);
@@ -268,15 +267,6 @@ namespace EZhex1991.EZEditorTools
             Add(result, "EZCorrespondingObjectViewer", "SourceChain", "源对象链", "Source Object Chain");
             Add(result, "EZCorrespondingObjectViewer", "SourceObject", "源对象", "Source Object");
             Add(result, "EZCorrespondingObjectViewer", "ContainingAsset", "所属资源", "Containing Asset");
-        }
-
-        private static void AddEZAssetReferenceViewerTexts(Dictionary<EZLanguage, Dictionary<string, string>> result)
-        {
-            Add(result, "EZAssetReferenceViewer", "Title", "资源引用查看器", "Asset Reference Viewer");
-            Add(result, "EZAssetReferenceViewer", "Target", "目标对象", "Target");
-            Add(result, "EZAssetReferenceViewer", "RecursiveDependencies", "显示递归依赖", "Show Recursive Dependencies");
-            Add(result, "EZAssetReferenceViewer", "Dependencies", "资源依赖", "Asset Dependencies");
-            Add(result, "EZAssetReferenceViewer", "SceneReferences", "场景中的引用", "Scene References");
         }
 
         private static void AddEZMaterialOptimizerTexts(Dictionary<EZLanguage, Dictionary<string, string>> result)

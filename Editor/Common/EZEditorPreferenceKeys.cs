@@ -12,7 +12,6 @@ namespace EZhex1991.EZEditorTools
         public const string ImageCanvasIncludeSubfolders = "EZEditorTools.ImageCanvasTool.IncludeSubfolders";
         public const string ImageCanvasFillColor = "EZEditorTools.ImageCanvasTool.FillColor";
         public const string ImageCanvasPivot = "EZEditorTools.ImageCanvasTool.Pivot";
-        public const string AssetReferenceDependenciesRecursive = "EZEditorTools.AssetReferenceViewer.DependenciesRecursive";
         public const string MaterialPropertyName1 = "EZEditorTools.MaterialOptimizer.PropertyName1";
         public const string MaterialPropertyName2 = "EZEditorTools.MaterialOptimizer.PropertyName2";
     }

@@ -44,7 +44,6 @@ The language can be switched between 简体中文 and English from `EZEditorTool
 
 | Menu name | Description |
 | --- | --- |
-| `资源引用查看器丨Asset Reference Viewer` | Views asset dependencies and scene references. |
 | `对应物体查看器丨Corresponding Object Viewer` | Views objects and their corresponding source objects and assets. |
 | `字体引用查看器丨Font Reference Viewer` | Finds UI text components that reference a specified font. |
 | `层级差异检查器丨Hierarchy Diff Checker` | Compares differences between two Transform hierarchies. |
@@ -155,7 +154,6 @@ EZEditorTools/                                    — EZEditorTools package root
     │   └── TransformExt.cs                        — Transform extension methods, including TRS copying.
     ├── General/                                  — General-purpose editor windows and tools.
     │   ├── EZAnimatorControllerCombiner.cs        — Combines Animator Controller data.
-    │   ├── EZAssetReferenceViewer.cs              — Views asset dependencies and scene references.
     │   ├── EZColorBlender.cs                      — Previews color blending results.
     │   ├── EZCorrespondingObjectViewer.cs         — Views objects and their corresponding source assets.
     │   ├── EZFontReferenceViewer.cs               — Finds UI text components that reference a font.

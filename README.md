@@ -43,7 +43,6 @@ EZEditorTools 是一个独立的 Unity 编辑器工具模块，提供通用的�
 
 | 菜单名称 | 功能 |
 | --- | --- |
-| `资源引用查看器丨Asset Reference Viewer` | 查看资源依赖关系和场景引用。 |
 | `对应物体查看器丨Corresponding Object Viewer` | 查看对象及其对应的源对象和资源。 |
 | `字体引用查看器丨Font Reference Viewer` | 查找引用指定字体的 UI 文本组件。 |
 | `层级差异检查器丨Hierarchy Diff Checker` | 对比两个 Transform 层级结构的差异。 |
@@ -150,7 +149,6 @@ EZEditorTools/                                    — EZEditorTools 模块根目
     │   └── TransformExt.cs                       — 提供 Transform 扩展方法，包括层级 Transform 的 TRS 复制。
     ├── General/                                  — 存放一般用途的编辑器窗口和功能。
     │   ├── EZAnimatorControllerCombiner.cs       — 合并 Animator Controller 数据的窗口。
-    │   ├── EZAssetReferenceViewer.cs             — 查看资源依赖关系和场景引用的窗口。
     │   ├── EZColorBlender.cs                     — 预览颜色混合运算结果的窗口。
     │   ├── EZCorrespondingObjectViewer.cs        — 查看对象及其对应源对象和资源的窗口。
     │   ├── EZFontReferenceViewer.cs              — 查找 UI 文本组件字体引用的窗口。
