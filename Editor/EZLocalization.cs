@@ -78,6 +78,7 @@ namespace EZhex1991.EZEditorTools
             AddEZShaderKeywordManagerTexts(result);
             AddEZAnimatorControllerCombinerTexts(result);
             AddPrefsSharedTexts(result);
+            AddEZEditorToolsMenuItemsTexts(result);
             return result;
         }
 
@@ -225,6 +226,8 @@ namespace EZhex1991.EZEditorTools
             Add(result, "EZScriptTemplateManager", "TemplateDirectory", "模板目录", "Template Directory");
             Add(result, "EZScriptTemplateManager", "Open", "打开", "Open");
             Add(result, "EZScriptTemplateManager", "Delete", "删除", "Delete");
+            Add(result, "EZScriptTemplateManager", "DeleteTitle", "删除模板", "Delete Template");
+            Add(result, "EZScriptTemplateManager", "DeleteConfirm", "将从 Unity 安装目录中删除模板：\n{0}\n这会影响使用此安装的所有项目，且无法撤销。是否继续？", "Delete this template from the Unity installation?\n{0}\nThis affects every project using this installation and cannot be undone.");
         }
 
         private static void AddEZPropertyPathViewerTexts(Dictionary<EZLanguage, Dictionary<string, string>> result)
@@ -287,6 +290,16 @@ namespace EZhex1991.EZEditorTools
         private static void AddEZEditorPrefsEditorTexts(Dictionary<EZLanguage, Dictionary<string, string>> result)
         {
             Add(result, "EZEditorPrefsEditor", "Title", "EditorPrefs 编辑器", "EditorPrefs Editor");
+            Add(result, "EZEditorPrefsEditor", "DeleteAllConfirm", "将删除当前用户的全部 EditorPrefs（包括 Unity 自身及其他项目的设置），且无法撤销。是否继续？", "This deletes ALL EditorPrefs for the current user, including Unity's own and other projects' settings. This cannot be undone. Continue?");
+            Add(result, "EZEditorPrefsEditor", "Cancel", "取消", "Cancel");
+        }
+
+        private static void AddEZEditorToolsMenuItemsTexts(Dictionary<EZLanguage, Dictionary<string, string>> result)
+        {
+            Add(result, "EZEditorToolsMenuItems", "ClearPersistentTitle", "清空持久化目录", "Clear Persistent Folder");
+            Add(result, "EZEditorToolsMenuItems", "ClearPersistentConfirm", "将永久删除以下目录及其全部内容：\n{0}\n此操作无法撤销。是否继续？", "This permanently deletes the following folder and all of its contents:\n{0}\nThis cannot be undone. Continue?");
+            Add(result, "EZEditorToolsMenuItems", "Delete", "删除", "Delete");
+            Add(result, "EZEditorToolsMenuItems", "Cancel", "取消", "Cancel");
         }
 
         private static void AddEZAnimatorControllerCombinerTexts(Dictionary<EZLanguage, Dictionary<string, string>> result)

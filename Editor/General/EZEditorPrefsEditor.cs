@@ -194,7 +194,8 @@ namespace EZhex1991.EZEditorTools
                 EditorGUILayout.EndHorizontal();
             }
 
-            if (GUILayout.Button(L("DeleteAll")))
+            if (GUILayout.Button(L("DeleteAll")) &&
+                EditorUtility.DisplayDialog(L("DeleteAll"), L("DeleteAllConfirm"), L("DeleteAll"), L("Cancel")))
             {
                 EditorPrefs.DeleteAll();
                 Refresh();

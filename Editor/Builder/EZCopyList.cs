@@ -54,7 +54,7 @@ namespace EZhex1991.EZEditorTools
                 else if (Directory.Exists(src))
                 {
                     Directory.CreateDirectory(dst);
-                    string[] files = Directory.GetFiles(src);
+                    string[] files = Directory.GetFiles(src, "*", SearchOption.AllDirectories);
                     foreach (string filePath in files)
                     {
                         try
@@ -64,7 +64,8 @@ namespace EZhex1991.EZEditorTools
                                 Debug.LogFormat("CopyList Ignored: {0}", filePath);
                                 continue;
                             }
-                            string newPath = dst + filePath.Substring(src.Length);
+                            string relativePath = filePath.Substring(src.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                            string newPath = Path.Combine(dst, relativePath);
                             Directory.CreateDirectory(Path.GetDirectoryName(newPath));
                             File.Copy(filePath, newPath, true);
                         }

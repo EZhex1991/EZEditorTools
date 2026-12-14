@@ -90,6 +90,18 @@ namespace EZhex1991.EZEditorTools
 
         public void GenerateStatistics()
         {
+            try
+            {
+                GenerateStatisticsInternal();
+            }
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
+        }
+
+        private void GenerateStatisticsInternal()
+        {
             PathNormalize(statistics.includePaths);
             PathNormalize(statistics.excludePaths);
             EditorUtility.DisplayProgressBar("EZScriptStatistics", "Analysing", 0);

@@ -3,6 +3,7 @@
  * Organization:    #ORGANIZATION#
  * Description:     
  */
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -145,24 +146,41 @@ namespace EZhex1991.EZEditorTools
             }
         }
 
+        // Unity 2021.2+ no longer serializes "m_ShaderKeywords", so the property may be null; keywords are read and written through the Material API.
+        private static readonly HashSet<int> expandedKeywordMaterials = new HashSet<int>();
         public static void KeywordsGUI(Material material, SerializedProperty m_ShaderKeywords)
         {
-            m_ShaderKeywords.isExpanded = EditorGUILayout.Foldout(m_ShaderKeywords.isExpanded, m_ShaderKeywords.displayName, true, new GUIStyle(EditorStyles.foldout) { fontStyle = FontStyle.Bold });
-            if (m_ShaderKeywords.isExpanded)
+            if (material == null) return;
+            int materialId = material.GetInstanceID();
+            bool expanded = m_ShaderKeywords != null ? m_ShaderKeywords.isExpanded : expandedKeywordMaterials.Contains(materialId);
+            expanded = EditorGUILayout.Foldout(expanded, "Shader Keywords", true, new GUIStyle(EditorStyles.foldout) { fontStyle = FontStyle.Bold });
+            if (m_ShaderKeywords != null) m_ShaderKeywords.isExpanded = expanded;
+            else if (expanded) expandedKeywordMaterials.Add(materialId);
+            else expandedKeywordMaterials.Remove(materialId);
+            if (expanded)
             {
+                string[] keywords = material.shaderKeywords;
+                string keywordToDelete = null;
                 EditorGUI.indentLevel++;
-                foreach (string keyword in material.shaderKeywords)
+                foreach (string keyword in keywords)
                 {
                     EditorGUILayout.BeginHorizontal();
                     EditorGUILayout.SelectableLabel(keyword, GUILayout.Height(EditorGUIUtility.singleLineHeight));
                     if (GUILayout.Button("Delete", GUILayout.Width(80)))
                     {
-                        string keywords = m_ShaderKeywords.stringValue;
-                        m_ShaderKeywords.stringValue = keywords.Replace(keyword, "");
+                        keywordToDelete = keyword;
                     }
                     EditorGUILayout.EndHorizontal();
                 }
                 EditorGUI.indentLevel--;
+                if (keywordToDelete != null)
+                {
+                    List<string> remaining = new List<string>(keywords);
+                    remaining.RemoveAll(keyword => keyword == keywordToDelete);
+                    Undo.RecordObject(material, "Delete Shader Keyword");
+                    material.shaderKeywords = remaining.ToArray();
+                    EditorUtility.SetDirty(material);
+                }
             }
         }
 

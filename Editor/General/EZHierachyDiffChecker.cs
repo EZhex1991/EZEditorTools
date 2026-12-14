@@ -26,9 +26,24 @@ namespace EZhex1991.EZEditorTools
         {
             EZLocalization.LanguageChanged += OnLanguageChanged;
             OnLanguageChanged();
+            RebuildPathMaps();
         }
 
         private void OnDisable() => EZLocalization.LanguageChanged -= OnLanguageChanged;
+
+        private void OnHierarchyChange()
+        {
+            RebuildPathMaps();
+            Repaint();
+        }
+
+        private void RebuildPathMaps()
+        {
+            pathMap1.Clear();
+            if (rootTransform1 != null) GetChildPath("", rootTransform1, pathMap1);
+            pathMap2.Clear();
+            if (rootTransform2 != null) GetChildPath("", rootTransform2, pathMap2);
+        }
 
         private static string L(string key) => EZLocalization.Get<EZHierachyDiffChecker>(key);
 
@@ -65,9 +80,12 @@ namespace EZhex1991.EZEditorTools
             }
             EditorGUILayout.EndHorizontal();
 
-            if (GUILayout.Button(new GUIContent(L("Copy"), L("CopyTooltip"))))
+            using (new EditorGUI.DisabledScope(rootTransform1 == null || rootTransform2 == null))
             {
-                rootTransform1.CopyTRSFrom(rootTransform2, true);
+                if (GUILayout.Button(new GUIContent(L("Copy"), L("CopyTooltip"))))
+                {
+                    rootTransform1.CopyTRSFrom(rootTransform2, true);
+                }
             }
 
             EditorGUILayout.Space();
@@ -96,7 +114,8 @@ namespace EZhex1991.EZEditorTools
             {
                 Transform child = t.GetChild(i);
                 if (child == null) continue;
-                GUI.backgroundColor = checker.ContainsValue(pathMap[child]) ? colorNormal : colorDiff;
+                string childPath;
+                GUI.backgroundColor = pathMap.TryGetValue(child, out childPath) && checker.ContainsValue(childPath) ? colorNormal : colorDiff;
                 EditorGUILayout.ObjectField(child, typeof(Transform), true);
                 EditorGUI.indentLevel++;
                 DrawTransformHierachy(child, pathMap, checker);

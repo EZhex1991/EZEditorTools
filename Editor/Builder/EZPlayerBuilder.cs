@@ -163,36 +163,77 @@ namespace EZhex1991.EZEditorTools.Build
             }
             string path = GetOutputPath();
 
-            string projectSettingsPath = Application.dataPath.Substring(0, Application.dataPath.Length - "Assets".Length) + "/ProjectSettings/ProjectSettings.asset";
-            string oldSettings = File.ReadAllText(projectSettingsPath);
-
-            ConfigTargetGroup(buildGroup);
-            if (bundleBuilder != null)
+            PlayerSettingsSnapshot snapshot = new PlayerSettingsSnapshot(buildGroup);
+            try
             {
-                bundleBuilder.Execute(buildTarget);
+                ConfigTargetGroup(buildGroup);
+                if (bundleBuilder != null)
+                {
+                    bundleBuilder.Execute(buildTarget);
+                }
+                if (preBuildCopyList != null)
+                {
+                    preBuildCopyList.CopyFiles();
+                }
+
+                BuildReport report = BuildPipeline.BuildPlayer(GetBuildOptions(path));
+                var summary = report.summary;
+                switch (summary.result)
+                {
+                    case BuildResult.Failed:
+                        Debug.LogError("Build Failed");
+                        break;
+                    case BuildResult.Succeeded:
+                        Debug.Log("Build Succeeded");
+                        if (postBuildCopyList != null)
+                        {
+                            postBuildCopyList.CopyFiles(path);
+                        }
+                        break;
+                }
             }
-            if (preBuildCopyList != null)
+            finally
             {
-                preBuildCopyList.CopyFiles();
+                snapshot.Restore();
+            }
+        }
+
+        private class PlayerSettingsSnapshot
+        {
+            private readonly BuildTargetGroup group;
+            private readonly string companyName;
+            private readonly string productName;
+            private readonly string bundleVersion;
+            private readonly string applicationIdentifier;
+            private readonly Texture2D[] icons;
+            private readonly string macOSBuildNumber;
+            private readonly string iOSBuildNumber;
+            private readonly int androidBundleVersionCode;
+
+            public PlayerSettingsSnapshot(BuildTargetGroup group)
+            {
+                this.group = group;
+                companyName = PlayerSettings.companyName;
+                productName = PlayerSettings.productName;
+                bundleVersion = PlayerSettings.bundleVersion;
+                applicationIdentifier = PlayerSettings.GetApplicationIdentifier(group);
+                icons = PlayerSettings.GetIconsForTargetGroup(group, IconKind.Any);
+                macOSBuildNumber = PlayerSettings.macOS.buildNumber;
+                iOSBuildNumber = PlayerSettings.iOS.buildNumber;
+                androidBundleVersionCode = PlayerSettings.Android.bundleVersionCode;
             }
 
-            BuildReport report = BuildPipeline.BuildPlayer(GetBuildOptions(path));
-            var summary = report.summary;
-            switch (summary.result)
+            public void Restore()
             {
-                case BuildResult.Failed:
-                    Debug.LogError("Build Failed");
-                    break;
-                case BuildResult.Succeeded:
-                    Debug.Log("Build Succeeded");
-                    if (postBuildCopyList != null)
-                    {
-                        postBuildCopyList.CopyFiles(path);
-                    }
-                    break;
+                PlayerSettings.companyName = companyName;
+                PlayerSettings.productName = productName;
+                PlayerSettings.bundleVersion = bundleVersion;
+                PlayerSettings.SetApplicationIdentifier(group, applicationIdentifier);
+                PlayerSettings.SetIconsForTargetGroup(group, icons, IconKind.Any);
+                PlayerSettings.macOS.buildNumber = macOSBuildNumber;
+                PlayerSettings.iOS.buildNumber = iOSBuildNumber;
+                PlayerSettings.Android.bundleVersionCode = androidBundleVersionCode;
             }
-            File.WriteAllText(projectSettingsPath, oldSettings);
-
         }
 
         public string HandlePlaceholders(string text)

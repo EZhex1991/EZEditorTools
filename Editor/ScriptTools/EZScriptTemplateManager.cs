@@ -162,7 +162,8 @@ namespace EZhex1991.EZEditorTools
         }
         protected void DrawDeleteTemplateButton(string tplName)
         {
-            if (GUILayout.Button(L("Delete"), new GUILayoutOption[] { GUILayout.Width(80), }))
+            if (GUILayout.Button(L("Delete"), new GUILayoutOption[] { GUILayout.Width(80), }) &&
+                EditorUtility.DisplayDialog(L("DeleteTitle"), string.Format(L("DeleteConfirm"), tplName), L("Delete"), L("Cancel")))
             {
                 try
                 {

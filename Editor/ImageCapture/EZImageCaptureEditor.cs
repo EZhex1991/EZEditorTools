@@ -71,9 +71,15 @@ namespace EZhex1991.EZEditorTools
         private string GetPath()
         {
             string folderPath = m_FilePath.stringValue;
-            if (!string.IsNullOrEmpty(folderPath)) Directory.CreateDirectory(folderPath);
+            if (string.IsNullOrWhiteSpace(folderPath)) folderPath = "EZScreenshots";
+            Directory.CreateDirectory(folderPath);
             string fileName = string.Format("screenshot-{0}", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
-            return string.Format("{0}/{1}.{2}", folderPath, fileName, "png");
+            string path = string.Format("{0}/{1}.{2}", folderPath, fileName, "png");
+            for (int i = 1; File.Exists(path); i++)
+            {
+                path = string.Format("{0}/{1}-{2}.{3}", folderPath, fileName, i, "png");
+            }
+            return path;
         }
     }
 }

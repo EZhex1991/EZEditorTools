@@ -329,11 +329,16 @@ namespace EZhex1991.EZEditorTools
             }
             if (texture == null) return;
 
+            int width = texture.width;
+            int height = texture.height;
+            TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer != null) importer.GetSourceTextureWidthAndHeight(out width, out height);
+
             textures.Add(new TextureInfo
             {
                 path = path,
-                width = texture.width,
-                height = texture.height,
+                width = width,
+                height = height,
                 sourceFolder = sourceFolder
             });
         }
@@ -390,18 +395,25 @@ namespace EZhex1991.EZEditorTools
 
             int succeeded = 0;
             var outputFolders = new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
-            var restoreReadable = new List<string>();
+            var restoreSettings = new List<ImporterSettings>();
             try
             {
                 AssetDatabase.StartAssetEditing();
                 try
                 {
+                    // Formats that cannot be decoded from the source file are read from an uncompressed, full-size import.
                     foreach (TextureInfo info in candidates)
                     {
+                        if (CanDecodeSourceFile(info.path)) continue;
                         TextureImporter importer = AssetImporter.GetAtPath(info.path) as TextureImporter;
-                        if (importer == null || importer.isReadable) continue;
-                        restoreReadable.Add(info.path);
+                        if (importer == null) continue;
+                        var saved = new ImporterSettings(info.path, importer);
+                        if (!saved.NeedsOverride) continue;
+                        restoreSettings.Add(saved);
                         importer.isReadable = true;
+                        importer.npotScale = TextureImporterNPOTScale.None;
+                        importer.maxTextureSize = MaxImportSize;
+                        importer.textureCompression = TextureImporterCompression.Uncompressed;
                         AssetDatabase.WriteImportSettingsIfDirty(info.path);
                         AssetDatabase.ImportAsset(info.path, ImportAssetOptions.ForceUpdate);
                     }
@@ -419,24 +431,24 @@ namespace EZhex1991.EZEditorTools
             }
             finally
             {
-                if (restoreReadable.Count > 0)
+                if (restoreSettings.Count > 0)
                 {
                     AssetDatabase.StartAssetEditing();
                     try
                     {
-                        foreach (string path in restoreReadable)
+                        foreach (ImporterSettings saved in restoreSettings)
                         {
                             try
                             {
-                                TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                                TextureImporter importer = AssetImporter.GetAtPath(saved.path) as TextureImporter;
                                 if (importer == null) continue;
-                                importer.isReadable = false;
-                                AssetDatabase.WriteImportSettingsIfDirty(path);
-                                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                                saved.Restore(importer);
+                                AssetDatabase.WriteImportSettingsIfDirty(saved.path);
+                                AssetDatabase.ImportAsset(saved.path, ImportAssetOptions.ForceUpdate);
                             }
                             catch (System.Exception exception)
                             {
-                                Debug.LogError($"Failed to restore readability for '{path}': {exception.Message}");
+                                Debug.LogError($"Failed to restore import settings for '{saved.path}': {exception.Message}");
                             }
                         }
                     }
@@ -458,18 +470,32 @@ namespace EZhex1991.EZEditorTools
             if (!info.IsSupported) return false;
 
             Texture2D target = null;
+            Texture2D decoded = null;
 
             try
             {
-                Texture2D source = AssetDatabase.LoadAssetAtPath<Texture2D>(info.path);
-                if (source == null)
+                Texture2D source;
+                if (CanDecodeSourceFile(info.path))
                 {
-                    Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(info.path);
-                    source = sprite == null ? null : sprite.texture;
+                    decoded = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    if (!decoded.LoadImage(File.ReadAllBytes(info.path)))
+                        throw new IOException("Failed to decode the source image file.");
+                    source = decoded;
+                }
+                else
+                {
+                    source = AssetDatabase.LoadAssetAtPath<Texture2D>(info.path);
+                    if (source == null)
+                    {
+                        Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(info.path);
+                        source = sprite == null ? null : sprite.texture;
+                    }
+                    if (source != null && UnityEngine.Experimental.Rendering.GraphicsFormatUtility.IsCompressedFormat(source.graphicsFormat))
+                        throw new IOException("The imported texture is still compressed (check platform overrides); processing it would lose quality.");
                 }
                 if (source == null) return false;
                 if (source.width != info.width || source.height != info.height)
-                    throw new IOException("Imported texture dimensions changed. Refresh the image list and try again.");
+                    throw new IOException("Image dimensions do not match the source file. Check platform import overrides, refresh the image list and try again.");
                 if (width == source.width && height == source.height) return false;
 
                 target = new Texture2D(width, height, TextureFormat.RGBA32, false);
@@ -531,6 +557,51 @@ namespace EZhex1991.EZEditorTools
             finally
             {
                 if (target != null) DestroyImmediate(target);
+                if (decoded != null) DestroyImmediate(decoded);
+            }
+        }
+
+        private const int MaxImportSize = 16384;
+
+        private class ImporterSettings
+        {
+            public readonly string path;
+            private readonly bool isReadable;
+            private readonly TextureImporterNPOTScale npotScale;
+            private readonly int maxTextureSize;
+            private readonly TextureImporterCompression textureCompression;
+
+            public ImporterSettings(string path, TextureImporter importer)
+            {
+                this.path = path;
+                isReadable = importer.isReadable;
+                npotScale = importer.npotScale;
+                maxTextureSize = importer.maxTextureSize;
+                textureCompression = importer.textureCompression;
+            }
+
+            public bool NeedsOverride => !isReadable || npotScale != TextureImporterNPOTScale.None
+                || maxTextureSize != MaxImportSize || textureCompression != TextureImporterCompression.Uncompressed;
+
+            public void Restore(TextureImporter importer)
+            {
+                importer.isReadable = isReadable;
+                importer.npotScale = npotScale;
+                importer.maxTextureSize = maxTextureSize;
+                importer.textureCompression = textureCompression;
+            }
+        }
+
+        private static bool CanDecodeSourceFile(string path)
+        {
+            switch (Path.GetExtension(path).ToLowerInvariant())
+            {
+                case ".png":
+                case ".jpg":
+                case ".jpeg":
+                    return true;
+                default:
+                    return false;
             }
         }
 

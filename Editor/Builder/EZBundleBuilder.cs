@@ -32,7 +32,7 @@ namespace EZhex1991.EZEditorTools.Build
         protected const char DELIMITER = '|';
 
         public BuildTarget buildTarget = BuildTarget.NoTarget;
-        public BuildAssetBundleOptions buildOptions = BuildAssetBundleOptions.DeterministicAssetBundle;
+        public BuildAssetBundleOptions buildOptions = BuildAssetBundleOptions.None;
         public int buildNumber;
         public string outputDirectory = "Builds/AssetBundles";
         public string outputPattern = "<BuildTarget>-<BuildNumber>";
@@ -47,8 +47,27 @@ namespace EZhex1991.EZEditorTools.Build
         public void Execute(BuildTarget buildTarget)
         {
             string buildPath = GetOutputPath(buildTarget);
+            bool deleteOutput = false;
+            if (forceRebuild)
+            {
+                string fullPath;
+                if (!IsSafeToDelete(buildPath, out fullPath))
+                {
+                    Debug.LogErrorFormat("Force rebuild refused: output path '{0}' is empty, the project root, or inside a protected project folder.", buildPath);
+                    return;
+                }
+                if (Directory.Exists(fullPath))
+                {
+                    if (!EditorUtility.DisplayDialog("Force Rebuild", "Delete the output folder and all of its contents before building?\n" + fullPath, "Delete", "Cancel"))
+                    {
+                        Debug.Log("Build Canceled");
+                        return;
+                    }
+                    deleteOutput = true;
+                }
+            }
             OnPreBuild();
-            if (forceRebuild && Directory.Exists(buildPath)) Directory.Delete(buildPath, true);
+            if (deleteOutput && Directory.Exists(buildPath)) Directory.Delete(buildPath, true);
             Directory.CreateDirectory(buildPath);
             AssetDatabase.Refresh();
             if (preBuildCopyList != null)
@@ -82,34 +101,44 @@ namespace EZhex1991.EZEditorTools.Build
                 buildNumber: buildNumber.ToString());
         }
 
+        private static bool IsSafeToDelete(string path, out string fullPath)
+        {
+            fullPath = null;
+            if (string.IsNullOrWhiteSpace(path)) return false;
+            string projectPath = NormalizeFullPath(Directory.GetParent(Application.dataPath).FullName);
+            fullPath = NormalizeFullPath(Path.IsPathRooted(path) ? path : Path.Combine(projectPath, path));
+            if (IsSameOrInside(projectPath, fullPath)) return false;
+            foreach (string folder in new[] { "Assets", "Packages", "ProjectSettings", "Library" })
+            {
+                if (IsSameOrInside(fullPath, projectPath + "/" + folder)) return false;
+            }
+            return true;
+        }
+
+        private static string NormalizeFullPath(string path)
+        {
+            return Path.GetFullPath(path).Replace('\\', '/').TrimEnd('/');
+        }
+
+        // True if "path" equals "folder" or is located inside it.
+        private static bool IsSameOrInside(string path, string folder)
+        {
+            return string.Equals(path, folder, StringComparison.OrdinalIgnoreCase)
+                || path.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase);
+        }
+
         protected void OnPreBuild()
         {
-            foreach (Type type in (from type in EZEditorUtility.GetAllTypes()
-                                   where type.IsClass
-                                   select type))
+            foreach (MethodInfo method in TypeCache.GetMethodsWithAttribute<OnPreBuildAttribute>())
             {
-                foreach (MethodInfo methods in type.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
-                {
-                    if (methods.IsDefined(typeof(OnPreBuildAttribute), false))
-                    {
-                        methods.Invoke(null, null);
-                    }
-                }
+                if (method.IsStatic) method.Invoke(null, null);
             }
         }
         protected void OnPostBuild(AssetBundleManifest manifest)
         {
-            foreach (Type type in (from type in EZEditorUtility.GetAllTypes()
-                                   where type.IsClass
-                                   select type))
+            foreach (MethodInfo method in TypeCache.GetMethodsWithAttribute<OnPostBuildAttribute>())
             {
-                foreach (MethodInfo methods in type.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
-                {
-                    if (methods.IsDefined(typeof(OnPostBuildAttribute), false))
-                    {
-                        methods.Invoke(null, new object[] { manifest });
-                    }
-                }
+                if (method.IsStatic) method.Invoke(null, new object[] { manifest });
             }
         }
 
@@ -136,6 +165,7 @@ namespace EZhex1991.EZEditorTools.Build
                         }
                         break;
                     case BundleBuildMode.AllSubfolders:
+                        AddBuild(buildList, GetBundleName(bundleName, rootPath, rootPath, true), rootPath, bundleInfo.filePattern, SearchOption.TopDirectoryOnly);
                         foreach (string directory in Directory.GetDirectories(rootPath, "*", SearchOption.AllDirectories))
                         {
                             AddBuild(buildList, GetBundleName(bundleName, rootPath, directory, true), directory, bundleInfo.filePattern, SearchOption.TopDirectoryOnly);
@@ -153,12 +183,16 @@ namespace EZhex1991.EZEditorTools.Build
 
         private static void AddBuild(List<AssetBundleBuild> buildList, string bundleName, string directory, string filePattern, SearchOption searchOption)
         {
-            string[] files = Directory.GetFiles(directory, filePattern, searchOption);
+            string[] files = Directory.GetFiles(directory, filePattern, searchOption)
+                .Select(file => file.Replace('\\', '/'))
+                .Where(file => !file.EndsWith(".meta", StringComparison.OrdinalIgnoreCase))
+                .Where(file =>
+                {
+                    Type assetType = AssetDatabase.GetMainAssetTypeAtPath(file);
+                    return assetType != null && assetType != typeof(MonoScript);
+                })
+                .ToArray();
             if (files.Length == 0) return;
-            for (int i = 0; i < files.Length; i++)
-            {
-                files[i] = files[i].Replace('\\', '/');
-            }
             buildList.Add(new AssetBundleBuild()
             {
                 assetBundleName = bundleName,

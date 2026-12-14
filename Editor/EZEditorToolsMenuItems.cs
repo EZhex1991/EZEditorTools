@@ -79,10 +79,17 @@ namespace EZhex1991.EZEditorTools
         [MenuItem(Root + "清空持久化目录丨Clear Persistent Folder", false, (int)EZMenuOrder.ClearPersistentFolder)]
         private static void ClearPersistentFolder()
         {
+            string path = Application.persistentDataPath;
+            if (!EditorUtility.DisplayDialog(
+                EZLocalization.Get(nameof(EZEditorToolsMenuItems), "ClearPersistentTitle"),
+                string.Format(EZLocalization.Get(nameof(EZEditorToolsMenuItems), "ClearPersistentConfirm"), path),
+                EZLocalization.Get(nameof(EZEditorToolsMenuItems), "Delete"),
+                EZLocalization.Get(nameof(EZEditorToolsMenuItems), "Cancel")))
+                return;
             try
             {
-                Directory.Delete(Application.persistentDataPath, true);
-                Debug.LogFormat("{0} Cleared", Application.persistentDataPath);
+                Directory.Delete(path, true);
+                Debug.LogFormat("{0} Cleared", path);
             }
             catch (Exception e)
             {
