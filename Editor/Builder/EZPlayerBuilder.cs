@@ -6,7 +6,6 @@
 using System;
 using UnityEditor;
 using UnityEngine;
-using System.IO;
 
 using UnityEditor.Build.Reporting;
 
@@ -163,7 +162,9 @@ namespace EZhex1991.EZEditorTools.Build
             }
             string path = GetOutputPath();
 
-            PlayerSettingsSnapshot snapshot = new PlayerSettingsSnapshot(buildGroup);
+            // Snapshot the whole PlayerSettings object in memory, so every setting changed during the build is restored
+            UnityEngine.Object playerSettings = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0];
+            string snapshot = EditorJsonUtility.ToJson(playerSettings);
             try
             {
                 ConfigTargetGroup(buildGroup);
@@ -194,45 +195,7 @@ namespace EZhex1991.EZEditorTools.Build
             }
             finally
             {
-                snapshot.Restore();
-            }
-        }
-
-        private class PlayerSettingsSnapshot
-        {
-            private readonly BuildTargetGroup group;
-            private readonly string companyName;
-            private readonly string productName;
-            private readonly string bundleVersion;
-            private readonly string applicationIdentifier;
-            private readonly Texture2D[] icons;
-            private readonly string macOSBuildNumber;
-            private readonly string iOSBuildNumber;
-            private readonly int androidBundleVersionCode;
-
-            public PlayerSettingsSnapshot(BuildTargetGroup group)
-            {
-                this.group = group;
-                companyName = PlayerSettings.companyName;
-                productName = PlayerSettings.productName;
-                bundleVersion = PlayerSettings.bundleVersion;
-                applicationIdentifier = PlayerSettings.GetApplicationIdentifier(group);
-                icons = PlayerSettings.GetIconsForTargetGroup(group, IconKind.Any);
-                macOSBuildNumber = PlayerSettings.macOS.buildNumber;
-                iOSBuildNumber = PlayerSettings.iOS.buildNumber;
-                androidBundleVersionCode = PlayerSettings.Android.bundleVersionCode;
-            }
-
-            public void Restore()
-            {
-                PlayerSettings.companyName = companyName;
-                PlayerSettings.productName = productName;
-                PlayerSettings.bundleVersion = bundleVersion;
-                PlayerSettings.SetApplicationIdentifier(group, applicationIdentifier);
-                PlayerSettings.SetIconsForTargetGroup(group, icons, IconKind.Any);
-                PlayerSettings.macOS.buildNumber = macOSBuildNumber;
-                PlayerSettings.iOS.buildNumber = iOSBuildNumber;
-                PlayerSettings.Android.bundleVersionCode = androidBundleVersionCode;
+                EditorJsonUtility.FromJsonOverwrite(snapshot, playerSettings);
             }
         }
 
