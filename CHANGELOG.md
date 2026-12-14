@@ -2,9 +2,33 @@
 
 ## [Unreleased]
 
+### Breaking Changes
+
+- Raised the minimum supported Unity version to 2022.3. The samples are maintained with Unity 2022.3.
+
+### Changed
+
+- `README.md` is now the English documentation; the Chinese documentation moved to `README.zh-Hans.md`.
+- The Bundle Builder's default build options are now `None` instead of the obsolete `DeterministicAssetBundle`, which is always enabled in the current AssetBundle build system.
+
 ### Removed
 
 - Removed Asset Reference Viewer. It only searched loaded scenes and forward dependencies; use a project-wide reference tool such as [FR2 (Find Reference 2)](https://assetstore.unity.com/packages/tools/utilities/find-reference-2-59092) for reverse lookups.
+
+### Fixed
+
+- Fixed nested property drawers keeping a stale target after Undo, prefab revert or script assignment, which could apply edits to the previously referenced object.
+- Fixed the Material Map "Apply Material Map" button calling a method that does not exist.
+- Fixed the material keyword UI throwing on Unity 2021.2+ materials, which no longer serialize `m_ShaderKeywords`; removing a keyword no longer corrupts longer keywords that contain it.
+- Player Builder now restores the PlayerSettings it changes through the PlayerSettings API, even when the build or a copy list throws, instead of rewriting `ProjectSettings.asset` on disk.
+- Image Canvas Tool now reads sizes and pixels from the source image instead of the imported texture, so overwriting no longer writes downscaled or compressed pixels back to the original.
+- Fixed Hierarchy Diff Checker throwing after the hierarchy changed or while a root was unset.
+- Copy List now copies folders recursively and builds correct destination paths when the source path ends with a separator.
+- Bundle Builder force rebuild refuses empty, project-root and protected project folders and asks before deleting the output folder; `.meta` files and scripts are no longer passed as assets; `All Subfolders` mode now includes files directly in the root folder; pre/post-build hooks are found with `TypeCache`, including non-public classes.
+- Script Statistics no longer leaves the progress bar open when there are no files or an error occurs.
+- Image Capture no longer leaks render textures and textures, falls back to RGBA32 for unsupported formats, saves to `EZScreenshots` when the output folder is empty, and no longer overwrites captures taken within the same second.
+- Asset List Renamer checks for name conflicts before renaming and reports rename errors instead of leaving a partial rename.
+- Added confirmations before EditorPrefs "Delete All", clearing the persistent data folder and deleting script templates.
 
 ## [1.8.0] - 2026-12-01
 

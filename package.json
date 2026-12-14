@@ -3,7 +3,7 @@
   "version": "1.8.0",
   "displayName": "EZEditorTools",
   "description": "Unity editor tools and extensions.",
-  "unity": "2020.3",
+  "unity": "2022.3",
   "samples": [
     {
       "displayName": "EZEditorTools Demo",
