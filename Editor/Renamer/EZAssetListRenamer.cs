@@ -26,51 +26,95 @@ namespace EZhex1991.EZEditorTools
         public void Execute()
         {
             Regex reg = new Regex(captureRegex);
+            // oldPath, newName and the target path of every asset that needs a new name
+            var operations = new List<RenameOperation>();
+            var sources = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var targets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var conflicts = new List<string>();
+            for (int i = 0; i < objectList.Length; i++)
+            {
+                if (objectList[i] == null) continue;
+                string oldPath = AssetDatabase.GetAssetPath(objectList[i]);
+                if (string.IsNullOrEmpty(oldPath)) continue;
+                sources.Add(oldPath);
+
+                string oldName = objectList[i].name;
+                int index = (int)(i * indexStep + indexOffset);
+                string newName = reg.IsMatch(oldName)
+                    ? reg.Replace(oldName, (match) => string.Format(indexFormat, index))
+                    : string.Format(indexFormat, index) + oldName;
+
+                RenameOperation operation = new RenameOperation(oldPath, newName);
+                if (!targets.Add(operation.targetPath)) conflicts.Add(operation.targetPath);
+                if (!string.Equals(oldPath, operation.targetPath, StringComparison.Ordinal)) operations.Add(operation);
+            }
+            // A target may only be occupied by an asset in the list, which is moved away first
+            foreach (RenameOperation operation in operations)
+            {
+                if (!sources.Contains(operation.targetPath) && (File.Exists(operation.targetPath) || Directory.Exists(operation.targetPath)))
+                    conflicts.Add(operation.targetPath);
+            }
+            if (conflicts.Count > 0)
+            {
+                Debug.LogError("Rename canceled, target names conflict with existing assets or each other:\n" + string.Join("\n", conflicts.ToArray()));
+                return;
+            }
+            if (operations.Count == 0) return;
+
+            // Batch all renames into one asset database update
+            AssetDatabase.StartAssetEditing();
             try
             {
-                var operations = new List<KeyValuePair<string, string>>();
-                var targets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                var conflicts = new List<string>();
-                for (int i = 0; i < objectList.Length; i++)
+                // Phase 1: move every asset to a temporary name, so names held by other assets in the list become free
+                var renamed = new List<RenameOperation>();
+                foreach (RenameOperation operation in operations)
                 {
-                    if (objectList[i] == null) continue;
-                    string oldName = objectList[i].name;
-                    string oldPath = AssetDatabase.GetAssetPath(objectList[i]);
-                    if (string.IsNullOrEmpty(oldPath)) continue;
-                    int index = (int)(i * indexStep + indexOffset);
-                    string newName;
-                    if (reg.IsMatch(oldName))
+                    string error = AssetDatabase.RenameAsset(operation.oldPath, operation.temporaryName);
+                    if (!string.IsNullOrEmpty(error))
                     {
-                        newName = reg.Replace(oldName, (match) => string.Format(indexFormat, index));
+                        Debug.LogErrorFormat("Rename canceled, failed to rename {0}: {1}", operation.oldPath, error);
+                        foreach (RenameOperation done in renamed)
+                        {
+                            AssetDatabase.RenameAsset(done.temporaryPath, done.oldName);
+                        }
+                        return;
                     }
-                    else
-                    {
-                        newName = string.Format(indexFormat, index) + oldName;
-                    }
-                    string extension = AssetDatabase.IsValidFolder(oldPath) ? "" : Path.GetExtension(oldPath);
-                    string targetPath = Path.GetDirectoryName(oldPath).Replace('\\', '/') + "/" + newName + extension;
-                    if (!targets.Add(targetPath)) conflicts.Add(targetPath);
-                    if (string.Equals(oldPath, targetPath, StringComparison.Ordinal)) continue;
-                    if (!string.Equals(oldPath, targetPath, StringComparison.OrdinalIgnoreCase) && (File.Exists(targetPath) || Directory.Exists(targetPath)))
-                        conflicts.Add(targetPath);
-                    operations.Add(new KeyValuePair<string, string>(oldPath, newName));
+                    renamed.Add(operation);
                 }
-                if (conflicts.Count > 0)
+                // Phase 2: move every asset to its final name
+                foreach (RenameOperation operation in operations)
                 {
-                    Debug.LogError("Rename canceled, target names conflict with existing assets or each other:\n" + string.Join("\n", conflicts.ToArray()));
-                    return;
-                }
-                foreach (var operation in operations)
-                {
-                    string error = AssetDatabase.RenameAsset(operation.Key, operation.Value);
-                    if (!string.IsNullOrEmpty(error)) Debug.LogErrorFormat("Failed to rename {0} to {1}: {2}", operation.Key, operation.Value, error);
+                    string error = AssetDatabase.RenameAsset(operation.temporaryPath, operation.newName);
+                    if (!string.IsNullOrEmpty(error)) Debug.LogErrorFormat("Failed to rename {0} to {1}: {2}", operation.oldPath, operation.newName, error);
                 }
             }
-            catch (Exception e)
+            finally
             {
-                Debug.LogError(e.Message);
+                AssetDatabase.StopAssetEditing();
             }
-            AssetDatabase.Refresh();
+        }
+
+        private class RenameOperation
+        {
+            public readonly string oldPath;
+            public readonly string oldName;
+            public readonly string newName;
+            public readonly string targetPath;
+            public readonly string temporaryName;
+            public readonly string temporaryPath;
+
+            public RenameOperation(string oldPath, string newName)
+            {
+                this.oldPath = oldPath;
+                this.newName = newName;
+                string directory = Path.GetDirectoryName(oldPath).Replace('\\', '/');
+                bool isFolder = AssetDatabase.IsValidFolder(oldPath);
+                string extension = isFolder ? "" : Path.GetExtension(oldPath);
+                oldName = isFolder ? Path.GetFileName(oldPath) : Path.GetFileNameWithoutExtension(oldPath);
+                targetPath = directory + "/" + newName + extension;
+                temporaryName = "__rename_" + AssetDatabase.AssetPathToGUID(oldPath);
+                temporaryPath = directory + "/" + temporaryName + extension;
+            }
         }
     }
 }

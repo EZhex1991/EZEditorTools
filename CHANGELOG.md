@@ -13,7 +13,7 @@
 - Material Optimizer now expands and collapses each material group (Tex Envs, Floats, Colors, Valid and Invalid Keywords) for all listed materials at once, and adds Expand All and Collapse All buttons. Single textures still expand individually. Material inspectors keep their per-material state.
 - Material property groups show their property counts, for example "All Floats (12)".
 - Texture, float and color rows in material property lists now line up with standard property fields and scale with the window, instead of using fixed widths inside horizontal layouts. Material Optimizer uses the Inspector's proportional label width.
-
+- Asset List Renamer renames in two phases (temporary names first, then final names), so assets in the list can swap or shift names. It only cancels when two assets get the same name or a target is taken by an asset outside the list. All renames are batched into one asset database update.
 ## [1.9.0] - 2026-12-14
 
 ### Breaking Changes
