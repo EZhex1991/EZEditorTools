@@ -97,15 +97,20 @@ namespace EZhex1991.EZEditorTools
                 .Where(path => !string.IsNullOrEmpty(path) && File.Exists(path)
                     && EZScriptTemplateProcessor.GetFileType(path) == EZScriptTemplateProcessor.FileType.Script)
                 .Distinct().ToArray();
-            EditorGUI.BeginDisabledGroup(selectedFiles.Length == 0);
-            if (GUILayout.Button(L("ApplyPatterns")) &&
-                EditorUtility.DisplayDialog(L("ApplyTitle"), string.Format(L("ApplyConfirm"), selectedFiles.Length), L("Apply"), L("Cancel")))
+            using (new EditorGUI.DisabledScope(selectedFiles.Length == 0))
             {
-                foreach (string filePath in selectedFiles)
-                    EZScriptTemplateProcessor.Replace(filePath);
-                AssetDatabase.Refresh();
+                if (GUILayout.Button(L("ApplyPatterns")))
+                {
+                    if (EditorUtility.DisplayDialog(L("ApplyTitle"), string.Format(L("ApplyConfirm"), selectedFiles.Length), L("Apply"), L("Cancel")))
+                    {
+                        foreach (string filePath in selectedFiles)
+                            EZScriptTemplateProcessor.Replace(filePath);
+                        AssetDatabase.Refresh();
+                    }
+                    // The modal dialog breaks the current layout pass
+                    GUIUtility.ExitGUI();
+                }
             }
-            EditorGUI.EndDisabledGroup();
         }
 
         protected void DrawAddTemplates()
@@ -162,19 +167,23 @@ namespace EZhex1991.EZEditorTools
         }
         protected void DrawDeleteTemplateButton(string tplName)
         {
-            if (GUILayout.Button(L("Delete"), new GUILayoutOption[] { GUILayout.Width(80), }) &&
-                EditorUtility.DisplayDialog(L("DeleteTitle"), string.Format(L("DeleteConfirm"), tplName), L("Delete"), L("Cancel")))
+            if (GUILayout.Button(L("Delete"), new GUILayoutOption[] { GUILayout.Width(80), }))
             {
-                try
+                if (EditorUtility.DisplayDialog(L("DeleteTitle"), string.Format(L("DeleteConfirm"), tplName), L("Delete"), L("Cancel")))
                 {
-                    File.Delete(UnityScriptTemplatesDirPath + tplName);
-                    GetUnityTemplates();
-                    Debug.Log("Template deleted: " + tplName + ". Restart Unity to apply changes.");
+                    try
+                    {
+                        File.Delete(UnityScriptTemplatesDirPath + tplName);
+                        GetUnityTemplates();
+                        Debug.Log("Template deleted: " + tplName + ". Restart Unity to apply changes.");
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.LogError("Failed to delete template: " + tplName + "\n" + ex.Message);
+                    }
                 }
-                catch (Exception ex)
-                {
-                    Debug.LogError("Failed to delete template: " + tplName + "\n" + ex.Message);
-                }
+                // The modal dialog breaks the current layout pass
+                GUIUtility.ExitGUI();
             }
         }
 

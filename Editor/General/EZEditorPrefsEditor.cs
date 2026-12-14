@@ -194,11 +194,15 @@ namespace EZhex1991.EZEditorTools
                 EditorGUILayout.EndHorizontal();
             }
 
-            if (GUILayout.Button(L("DeleteAll")) &&
-                EditorUtility.DisplayDialog(L("DeleteAll"), L("DeleteAllConfirm"), L("DeleteAll"), L("Cancel")))
+            if (GUILayout.Button(L("DeleteAll")))
             {
-                EditorPrefs.DeleteAll();
-                Refresh();
+                if (EditorUtility.DisplayDialog(L("DeleteAll"), L("DeleteAllConfirm"), L("DeleteAll"), L("Cancel")))
+                {
+                    EditorPrefs.DeleteAll();
+                    Refresh();
+                }
+                // The modal dialog breaks the current layout pass
+                GUIUtility.ExitGUI();
             }
             EditorGUILayout.EndScrollView();
 #else
