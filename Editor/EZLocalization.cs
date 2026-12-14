@@ -277,6 +277,8 @@ namespace EZhex1991.EZEditorTools
             Add(result, "EZMaterialOptimizer", "Title", "材质优化器", "Material Optimizer");
             Add(result, "EZMaterialOptimizer", "NoMaterialSelected", "未选中材质", "No Material Selected");
             Add(result, "EZMaterialOptimizer", "RemoveUnusedProperties", "清理未使用的属性", "Remove Unused Properties");
+            Add(result, "EZMaterialOptimizer", "ExpandAll", "全部展开", "Expand All");
+            Add(result, "EZMaterialOptimizer", "CollapseAll", "全部折叠", "Collapse All");
             Add(result, "EZMaterialOptimizer", "CopyFrom", "源属性名", "Source Property");
             Add(result, "EZMaterialOptimizer", "CopyTo", "目标属性名", "Target Property");
             Add(result, "EZMaterialOptimizer", "CopyProperty", "复制属性", "Copy Property");

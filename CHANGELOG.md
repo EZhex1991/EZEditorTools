@@ -9,6 +9,8 @@
 
 ### Changed
 
+- Player Builder now snapshots the whole PlayerSettings object before building and restores it afterwards, so settings changed by build hooks are restored too.
+- Material Optimizer now expands and collapses each material group (Tex Envs, Floats, Colors, Valid and Invalid Keywords) for all listed materials at once, and adds Expand All and Collapse All buttons. Single textures still expand individually. Material inspectors keep their per-material state.
 - Material property groups show their property counts, for example "All Floats (12)".
 - Texture, float and color rows in material property lists now line up with standard property fields and scale with the window, instead of using fixed widths inside horizontal layouts. Material Optimizer uses the Inspector's proportional label width.
 

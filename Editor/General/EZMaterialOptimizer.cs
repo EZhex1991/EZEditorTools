@@ -16,6 +16,9 @@ namespace EZhex1991.EZEditorTools
         private SerializedProperty[] floats;
         private SerializedProperty[] colors;
         private Vector2 scrollPosition;
+        // Shared by all listed materials, so a group is expanded or collapsed for every material at once
+        [SerializeField]
+        private MaterialGroupFoldouts foldouts = new MaterialGroupFoldouts();
 
         private string propertyName1;
         private string propertyName2;
@@ -144,6 +147,11 @@ namespace EZhex1991.EZEditorTools
             GUI.enabled = true;
 
             EditorGUILayout.Space();
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button(L("ExpandAll"))) foldouts.SetAll(true);
+                if (GUILayout.Button(L("CollapseAll"))) foldouts.SetAll(false);
+            }
             scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
             // EditorWindows default to a fixed label width of 150; use the Inspector's proportional width for the property list
             EditorGUIUtility.labelWidth = Mathf.Max(position.width * 0.45f - 40f, 120f);
@@ -156,8 +164,8 @@ namespace EZhex1991.EZEditorTools
                 EditorGUILayout.ObjectField(materials[i], typeof(Material), true);
                 GUI.enabled = true;
 
-                EZShaderGUIUtility.PropertiesGUI(materials[i], texEnvs[i], floats[i], colors[i], MaterialPropertyFilter.All);
-                EZShaderGUIUtility.KeywordsGUI(serializedMaterials[i]);
+                EZShaderGUIUtility.PropertiesGUI(materials[i], texEnvs[i], floats[i], colors[i], MaterialPropertyFilter.All, foldouts);
+                EZShaderGUIUtility.KeywordsGUI(serializedMaterials[i], foldouts);
 
                 serializedMaterials[i].ApplyModifiedProperties();
                 EditorGUI.indentLevel--;
