@@ -12,7 +12,6 @@ namespace EZhex1991.EZEditorTools
     {
         private Material[] materials;
         private SerializedObject[] serializedMaterials;
-        private SerializedProperty[] shaderKeywords;
         private SerializedProperty[] texEnvs;
         private SerializedProperty[] floats;
         private SerializedProperty[] colors;
@@ -29,11 +28,9 @@ namespace EZhex1991.EZEditorTools
             texEnvs = new SerializedProperty[count];
             floats = new SerializedProperty[count];
             colors = new SerializedProperty[count];
-            shaderKeywords = new SerializedProperty[count];
             for (int i = 0; i < count; i++)
             {
                 serializedMaterials[i] = new SerializedObject(materials[i]);
-                shaderKeywords[i] = serializedMaterials[i].FindProperty("m_ShaderKeywords");
                 SerializedProperty m_SavedProperties = serializedMaterials[i].FindProperty("m_SavedProperties");
                 texEnvs[i] = m_SavedProperties.FindPropertyRelative("m_TexEnvs");
                 floats[i] = m_SavedProperties.FindPropertyRelative("m_Floats");
@@ -148,6 +145,8 @@ namespace EZhex1991.EZEditorTools
 
             EditorGUILayout.Space();
             scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
+            // EditorWindows default to a fixed label width of 150; use the Inspector's proportional width for the property list
+            EditorGUIUtility.labelWidth = Mathf.Max(position.width * 0.45f - 40f, 120f);
             for (int i = 0; i < materials.Length; i++)
             {
                 EditorGUI.indentLevel++;
@@ -158,7 +157,7 @@ namespace EZhex1991.EZEditorTools
                 GUI.enabled = true;
 
                 EZShaderGUIUtility.PropertiesGUI(materials[i], texEnvs[i], floats[i], colors[i], MaterialPropertyFilter.All);
-                EZShaderGUIUtility.KeywordsGUI(materials[i], shaderKeywords[i]);
+                EZShaderGUIUtility.KeywordsGUI(serializedMaterials[i]);
 
                 serializedMaterials[i].ApplyModifiedProperties();
                 EditorGUI.indentLevel--;

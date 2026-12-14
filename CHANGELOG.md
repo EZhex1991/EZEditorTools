@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- The material keyword list (Material Optimizer and `MaterialEditor.KeywordsGUI`) is now split into two collapsible groups with their counts, "Valid Keywords (n)" and "Invalid Keywords (n)". The second group lists keywords the current shader does not declare (`m_InvalidKeywords`, Unity 2021.2+) and can delete one or all of them.
+- Added `EZEditorGUIUtility.SplitPrefixLabelRect` and `EZEditorGUIUtility.FoldoutPropertyField`, which draw a foldout in the label area of a row while keeping its field aligned with `EditorGUILayout.PropertyField`.
+
+### Changed
+
+- Material property groups show their property counts, for example "All Floats (12)".
+- Texture, float and color rows in material property lists now line up with standard property fields and scale with the window, instead of using fixed widths inside horizontal layouts. Material Optimizer uses the Inspector's proportional label width.
+
 ## [1.9.0] - 2026-12-14
 
 ### Breaking Changes
