@@ -11,12 +11,15 @@ namespace EZhex1991.EZEditorTools
 {
     public class EZHierachyDiffChecker : EditorWindow
     {
-        public static Transform rootTransform1;
-        public static Transform rootTransform2;
+        [SerializeField]
+        private Transform rootTransform1;
+        [SerializeField]
+        private Transform rootTransform2;
 
-        public List<string> pathList = new List<string>();
-        public Dictionary<Transform, string> pathMap1 = new Dictionary<Transform, string>();
-        public Dictionary<Transform, string> pathMap2 = new Dictionary<Transform, string>();
+        private Dictionary<Transform, string> pathMap1 = new Dictionary<Transform, string>();
+        private Dictionary<Transform, string> pathMap2 = new Dictionary<Transform, string>();
+        private HashSet<string> pathSet1 = new HashSet<string>();
+        private HashSet<string> pathSet2 = new HashSet<string>();
 
         private Vector2 scrollPostion;
         private Color colorNormal;
@@ -39,10 +42,14 @@ namespace EZhex1991.EZEditorTools
 
         private void RebuildPathMaps()
         {
-            pathMap1.Clear();
-            if (rootTransform1 != null) GetChildPath("", rootTransform1, pathMap1);
-            pathMap2.Clear();
-            if (rootTransform2 != null) GetChildPath("", rootTransform2, pathMap2);
+            RebuildPathMap(rootTransform1, pathMap1, pathSet1);
+            RebuildPathMap(rootTransform2, pathMap2, pathSet2);
+        }
+        private static void RebuildPathMap(Transform root, Dictionary<Transform, string> pathMap, HashSet<string> pathSet)
+        {
+            pathMap.Clear();
+            pathSet.Clear();
+            if (root != null) GetChildPath("", root, pathMap, pathSet);
         }
 
         private static string L(string key) => EZLocalization.Get<EZHierachyDiffChecker>(key);
@@ -57,28 +64,13 @@ namespace EZhex1991.EZEditorTools
         {
             EZEditorGUIUtility.WindowTitle(this);
 
-            EditorGUILayout.BeginHorizontal();
-            EditorGUI.BeginChangeCheck();
-            rootTransform1 = (Transform)EditorGUILayout.ObjectField(L("Target"), rootTransform1, typeof(Transform), true);
-            if (EditorGUI.EndChangeCheck())
+            using (new EditorGUILayout.HorizontalScope())
+            using (var check = new EditorGUI.ChangeCheckScope())
             {
-                pathMap1.Clear();
-                if (rootTransform1 != null)
-                {
-                    GetChildPath("", rootTransform1, pathMap1);
-                }
+                rootTransform1 = (Transform)EditorGUILayout.ObjectField(L("Target"), rootTransform1, typeof(Transform), true);
+                rootTransform2 = (Transform)EditorGUILayout.ObjectField(L("Source"), rootTransform2, typeof(Transform), true);
+                if (check.changed) RebuildPathMaps();
             }
-            EditorGUI.BeginChangeCheck();
-            rootTransform2 = (Transform)EditorGUILayout.ObjectField(L("Source"), rootTransform2, typeof(Transform), true);
-            if (EditorGUI.EndChangeCheck())
-            {
-                pathMap2.Clear();
-                if (rootTransform2 != null)
-                {
-                    GetChildPath("", rootTransform2, pathMap2);
-                }
-            }
-            EditorGUILayout.EndHorizontal();
 
             using (new EditorGUI.DisabledScope(rootTransform1 == null || rootTransform2 == null))
             {
@@ -95,27 +87,28 @@ namespace EZhex1991.EZEditorTools
             if (rootTransform1 != null)
             {
                 EditorGUILayout.BeginVertical();
-                DrawTransformHierachy(rootTransform1, pathMap1, pathMap2);
+                DrawTransformHierachy(rootTransform1, pathMap1, pathSet2);
                 EditorGUILayout.EndVertical();
             }
             if (rootTransform2 != null)
             {
                 EditorGUILayout.BeginVertical();
-                DrawTransformHierachy(rootTransform2, pathMap2, pathMap1);
+                DrawTransformHierachy(rootTransform2, pathMap2, pathSet1);
                 EditorGUILayout.EndVertical();
             }
             EditorGUILayout.EndHorizontal();
             EditorGUILayout.EndScrollView();
+            GUI.backgroundColor = colorNormal;
         }
 
-        private void DrawTransformHierachy(Transform t, Dictionary<Transform, string> pathMap, Dictionary<Transform, string> checker)
+        private void DrawTransformHierachy(Transform t, Dictionary<Transform, string> pathMap, HashSet<string> checker)
         {
             for (int i = 0; i < t.childCount; i++)
             {
                 Transform child = t.GetChild(i);
                 if (child == null) continue;
                 string childPath;
-                GUI.backgroundColor = pathMap.TryGetValue(child, out childPath) && checker.ContainsValue(childPath) ? colorNormal : colorDiff;
+                GUI.backgroundColor = pathMap.TryGetValue(child, out childPath) && checker.Contains(childPath) ? colorNormal : colorDiff;
                 EditorGUILayout.ObjectField(child, typeof(Transform), true);
                 EditorGUI.indentLevel++;
                 DrawTransformHierachy(child, pathMap, checker);
@@ -123,15 +116,15 @@ namespace EZhex1991.EZEditorTools
             }
         }
 
-        private void GetChildPath(string prefix, Transform t, Dictionary<Transform, string> dict)
+        private static void GetChildPath(string prefix, Transform t, Dictionary<Transform, string> dict, HashSet<string> set)
         {
             for (int i = 0; i < t.childCount; i++)
             {
                 Transform child = t.GetChild(i);
                 string path = prefix + child.name;
                 dict.Add(child, path);
-                path = path + "/";
-                GetChildPath(path, t.GetChild(i), dict);
+                set.Add(path);
+                GetChildPath(path + "/", child, dict, set);
             }
         }
     }

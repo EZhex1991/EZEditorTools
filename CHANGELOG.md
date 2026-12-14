@@ -14,7 +14,8 @@
 - Material property groups show their property counts, for example "All Floats (12)".
 - Texture, float and color rows in material property lists now line up with standard property fields and scale with the window, instead of using fixed widths inside horizontal layouts. Material Optimizer uses the Inspector's proportional label width.
 - Asset List Renamer renames in two phases (temporary names first, then final names), so assets in the list can swap or shift names. It only cancels when two assets get the same name or a target is taken by an asset outside the list. All renames are batched into one asset database update.
-## [1.9.0] - 2026-12-14
+- Hierarchy Diff Checker keeps its target and source per window and across script reloads (no longer static fields). It checks paths with a hash set instead of scanning every path for each row, and restores the GUI background color after drawing.
+- `TransformExt.CopyTRSFrom` registers one full hierarchy undo at the root instead of one for every level.## [1.9.0] - 2026-12-14
 
 ### Breaking Changes
 
