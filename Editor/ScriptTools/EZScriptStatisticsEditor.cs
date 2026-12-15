@@ -45,23 +45,25 @@ namespace EZhex1991.EZEditorTools
             EZEditorGUIUtility.ScriptableObjectTitle(target as ScriptableObject, !serializedObject.isEditingMultipleObjects);
 
             EditorGUILayout.LabelField("File Scope", EditorStyles.boldLabel);
-            EditorGUI.indentLevel++;
-            EditorGUILayout.PropertyField(m_FilePatterns, true);
-            EditorGUILayout.PropertyField(m_IncludePaths, true);
-            EditorGUILayout.PropertyField(m_ExcludePaths, true);
-            EditorGUI.indentLevel--;
+            using (new EditorGUI.IndentLevelScope())
+            {
+                EditorGUILayout.PropertyField(m_FilePatterns, true);
+                EditorGUILayout.PropertyField(m_IncludePaths, true);
+                EditorGUILayout.PropertyField(m_ExcludePaths, true);
+            }
 
             EditorGUILayout.LabelField("Analysis Settings", EditorStyles.boldLabel);
-            EditorGUI.indentLevel++;
-            EditorGUILayout.PropertyField(m_HeaderLineCount, new GUIContent("Header Line Count"));
-            EditorGUILayout.PropertyField(m_AuthorRegex);
-            EditorGUILayout.PropertyField(m_CreateTimeRegex);
-            EditorGUILayout.PropertyField(m_ValidLineRegex);
-            EditorGUILayout.HelpBox(new StringBuilder()
-                .AppendLine(@"'^\W*(\w+)[\S\s]*$': line contains word characters")
-                .AppendLine(@"'^\W*(\S+)[\S\s]*$': line contains non-white-space characters")
-                .ToString(), MessageType.Info);
-            EditorGUI.indentLevel--;
+            using (new EditorGUI.IndentLevelScope())
+            {
+                EditorGUILayout.PropertyField(m_HeaderLineCount, new GUIContent("Header Line Count"));
+                EditorGUILayout.PropertyField(m_AuthorRegex);
+                EditorGUILayout.PropertyField(m_CreateTimeRegex);
+                EditorGUILayout.PropertyField(m_ValidLineRegex);
+                EditorGUILayout.HelpBox(new StringBuilder()
+                    .AppendLine(@"'^\W*(\w+)[\S\s]*$': line contains word characters")
+                    .AppendLine(@"'^\W*(\S+)[\S\s]*$': line contains non-white-space characters")
+                    .ToString(), MessageType.Info);
+            }
 
             if (GUILayout.Button("Generate Statistics"))
             {
@@ -73,16 +75,17 @@ namespace EZhex1991.EZEditorTools
             foreach (var subAsset in AssetDatabase.LoadAllAssetRepresentationsAtPath(AssetDatabase.GetAssetPath(target)))
             {
                 if (subAsset == null) continue;
-                EditorGUILayout.BeginHorizontal();
-                EditorGUILayout.ObjectField(subAsset.name, subAsset, typeof(EZScriptStatisticResult), false);
-                if (GUILayout.Button("Remove", GUILayout.Width(80)))
+                using (new EditorGUILayout.HorizontalScope())
                 {
-                    Undo.RecordObject(target, "Remove Result");
-                    Undo.DestroyObjectImmediate(subAsset);
-                    EditorUtility.SetDirty(target);
-                    AssetDatabase.SaveAssets();
+                    EditorGUILayout.ObjectField(subAsset.name, subAsset, typeof(EZScriptStatisticResult), false);
+                    if (GUILayout.Button("Remove", GUILayout.Width(80)))
+                    {
+                        Undo.DestroyObjectImmediate(subAsset);
+                        EditorUtility.SetDirty(target);
+                        AssetDatabase.SaveAssets();
+                        GUIUtility.ExitGUI();
+                    }
                 }
-                EditorGUILayout.EndHorizontal();
             }
 
             serializedObject.ApplyModifiedProperties();
@@ -104,7 +107,7 @@ namespace EZhex1991.EZEditorTools
         {
             PathNormalize(statistics.includePaths);
             PathNormalize(statistics.excludePaths);
-            EditorUtility.DisplayProgressBar("EZScriptStatistics", "Analysing", 0);
+            EditorUtility.DisplayProgressBar("EZScriptStatistics", "Collecting files", 0);
             List<string> scriptFilePaths = new List<string>();
             for (int i = 0; i < statistics.includePaths.Length; i++)
             {
@@ -122,10 +125,17 @@ namespace EZhex1991.EZEditorTools
                 }
             }
             PathNormalize(scriptFilePaths);
+            scriptFilePaths = scriptFilePaths.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             List<ScriptInfo> scriptInfoList = new List<ScriptInfo>();
             for (int i = 0; i < scriptFilePaths.Count; i++)
             {
-                var scriptInfo = GetScriptInfo(scriptFilePaths[i]);
+                string filePath = scriptFilePaths[i];
+                if (EditorUtility.DisplayCancelableProgressBar("EZScriptStatistics", filePath, (float)i / scriptFilePaths.Count))
+                {
+                    Debug.Log("Script statistics canceled");
+                    return;
+                }
+                var scriptInfo = GetScriptInfo(filePath);
                 if (scriptInfo != null) scriptInfoList.Add(scriptInfo);
             }
             if (scriptInfoList.Count == 0)
@@ -141,7 +151,7 @@ namespace EZhex1991.EZEditorTools
             foreach (var contribution in scriptInfoList.GroupBy(info => info.author))
             {
                 Contributor contributor = new Contributor(contribution.Key);
-                foreach (ScriptInfo info in contribution.Cast<ScriptInfo>())
+                foreach (ScriptInfo info in contribution)
                 {
                     contributor.scriptList.Add(info);
                     contributor.lineCount += info.lineCount;
@@ -152,11 +162,9 @@ namespace EZhex1991.EZEditorTools
             }
             foreach (Contributor contributor in result.contributors)
             {
-                contributor.proportion = (float)contributor.validLineCount / totalValidLineCount;
+                contributor.proportion = totalValidLineCount > 0 ? (float)contributor.validLineCount / totalValidLineCount : 0;
             }
-            string assetPath = AssetDatabase.GetAssetPath(target);
             AssetDatabase.AddObjectToAsset(result, target);
-            EditorUtility.ClearProgressBar();
             AssetDatabase.SaveAssets();
             Selection.activeObject = result;
         }
@@ -167,16 +175,18 @@ namespace EZhex1991.EZEditorTools
             {
                 string excludePath = statistics.excludePaths[i];
                 if (string.IsNullOrEmpty(excludePath)) continue;
-                if (filePath.StartsWith(excludePath)) return false;
+                excludePath = excludePath.TrimEnd('/');
+                if (string.Equals(filePath, excludePath, StringComparison.OrdinalIgnoreCase)
+                    || filePath.StartsWith(excludePath + "/", StringComparison.OrdinalIgnoreCase))
+                    return false;
             }
             return true;
         }
         private ScriptInfo GetScriptInfo(string filePath)
         {
-            string relativePath = filePath.Replace(Application.dataPath, "");
-            if (!IsValidPath(relativePath)) return null;
-            ScriptInfo info = new ScriptInfo(relativePath);
-            info.fileObject = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(relativePath);
+            if (!IsValidPath(filePath)) return null;
+            ScriptInfo info = new ScriptInfo(filePath);
+            info.fileObject = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(filePath);
             string[] lines = File.ReadAllLines(filePath);
             info.lineCount = lines.Length;
             for (int i = 0; i < lines.Length; i++)

@@ -17,6 +17,11 @@
 - Hierarchy Diff Checker keeps its target and source per window and across script reloads (no longer static fields). It checks paths with a hash set instead of scanning every path for each row, and restores the GUI background color after drawing.
 - `TransformExt.CopyTRSFrom` registers one full hierarchy undo at the root instead of one for every level.
 - EditorPrefs Editor "Delete All" and Script Template Manager "Apply Patterns" and template "Delete" end the GUI pass after their confirmation dialog, avoiding layout errors after the modal dialog.
+- Script Statistics shows per-file progress and can be canceled. The result table header uses two lines and shows total and valid line counts in separate columns.
+
+### Fixed
+
+- Script Statistics no longer counts a file more than once when include paths or file patterns overlap, exclude paths only match whole folders (`Assets/Plugins` no longer excludes `Assets/PluginsExtra`), and proportions are 0 instead of NaN when there are no valid lines.
 
 ## [1.9.0] - 2026-12-14
 
