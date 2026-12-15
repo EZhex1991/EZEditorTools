@@ -18,10 +18,12 @@
 - `TransformExt.CopyTRSFrom` registers one full hierarchy undo at the root instead of one for every level.
 - EditorPrefs Editor "Delete All" and Script Template Manager "Apply Patterns" and template "Delete" end the GUI pass after their confirmation dialog, avoiding layout errors after the modal dialog.
 - Script Statistics shows per-file progress and can be canceled. The result table header uses two lines and shows total and valid line counts in separate columns.
+- Material Map lists the target model's source materials with their current (remapped or imported) material, and its list header reads Source Material / Material.
 
 ### Fixed
 
 - Script Statistics no longer counts a file more than once when include paths or file patterns overlap, exclude paths only match whole folders (`Assets/Plugins` no longer excludes `Assets/PluginsExtra`), and proportions are 0 instead of NaN when there are no valid lines.
+- Material Map no longer throws when the target is not a model or the inspector opens before the asset was validated; it looks up the model importer when applying instead of caching it.
 
 ## [1.9.0] - 2026-12-14
 

@@ -178,7 +178,7 @@ EZEditorTools/                                    — EZEditorTools package root
     │   ├── EZMapAsset.cs                          — Base implementation for serializable key-value map assets.
     │   ├── EZMapAssetEditor.cs                    — Common Inspector and list drawer for map assets.
     │   ├── EZMaterialMap.cs                       — Stores model material-to-asset mappings.
-    │   └── EZMaterialMapEditor.cs                 — Draws material mapping and related information.
+    │   └── EZMaterialMapEditor.cs                 — Draws the material mapping and the target model's source and current materials.
     ├── Renamer/                                  — Asset renaming tool scripts.
     │   ├── EZAssetListRenamer.cs                  — Editor asset for asset lists and renaming rules.
     │   ├── EZAssetListRenamerEditor.cs            — Inspector for `EZAssetListRenamer`.

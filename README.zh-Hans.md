@@ -173,7 +173,7 @@ EZEditorTools/                                    — EZEditorTools 模块根目
     │   ├── EZMapAsset.cs                         — 提供可序列化键值映射资产的基础实现。
     │   ├── EZMapAssetEditor.cs                   — 提供键值映射资产的通用 Inspector 和列表绘制。
     │   ├── EZMaterialMap.cs                      — 保存模型材质名称与材质资源的映射资产。
-    │   └── EZMaterialMapEditor.cs                — 绘制 `EZMaterialMap` 的映射、外部对象和材质信息。
+    │   └── EZMaterialMapEditor.cs                — 绘制 `EZMaterialMap` 的映射，以及目标模型的源材质和当前材质。
     ├── Renamer/                                  — 共同实现资源重命名工具的脚本集合。
     │   ├── EZAssetListRenamer.cs                 — 保存资源列表和重命名规则的编辑器资产。
     │   ├── EZAssetListRenamerEditor.cs           — `EZAssetListRenamer` 的 Inspector。

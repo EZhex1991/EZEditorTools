@@ -1,8 +1,10 @@
-/* Author:          #AUTHORNAME#
+/* Author:          ezhex1991@outlook.com
  * CreateTime:      2023-07-01 16:30:39
  * Organization:    #ORGANIZATION#
  * Description:     
  */
+using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -31,26 +33,52 @@ namespace EZhex1991.EZEditorTools
 
             serializedObject.ApplyModifiedProperties();
 
-            if (materialMap.externalObjectMap != null && materialMap.externalObjectMap.Count > 0)
+            DrawSourceMaterials();
+        }
+
+        protected override void DrawKeyLabel(Rect rect)
+        {
+            EditorGUI.LabelField(rect, "Source Material");
+        }
+        protected override void DrawValueLabel(Rect rect)
+        {
+            EditorGUI.LabelField(rect, "Material");
+        }
+
+        private void DrawSourceMaterials()
+        {
+            if (materialMap.targetModelAssets == null) return;
+            ModelImporter modelImporter = materialMap.GetModelImporter();
+            if (modelImporter == null)
             {
-                EditorGUILayout.LabelField("External Object Map");
-                EditorGUI.indentLevel++;
-                foreach (var pair in materialMap.externalObjectMap)
-                {
-                    EditorGUILayout.ObjectField(pair.Key.name, pair.Value, pair.Key.type, false);
-                }
-                EditorGUI.indentLevel--;
+                EditorGUILayout.HelpBox("Target is not a model asset", MessageType.Warning);
+                return;
+            }
+            if (modelImporter.materialImportMode == ModelImporterMaterialImportMode.None)
+            {
+                EditorGUILayout.HelpBox("Material Creation Mode is [None]", MessageType.Warning);
+                return;
             }
 
-            if (materialMap.materialMap != null && materialMap.materialMap.Count > 0)
+            // Source materials = remapped materials in the external object map + materials still imported as sub-assets
+            var currentMaterials = new SortedDictionary<string, Object>();
+            foreach (Material material in AssetDatabase.LoadAllAssetsAtPath(modelImporter.assetPath).OfType<Material>())
             {
-                EditorGUILayout.LabelField("Material Map");
-                EditorGUI.indentLevel++;
-                foreach (var pair in materialMap.materialMap)
+                currentMaterials[material.name] = material;
+            }
+            foreach (var pair in modelImporter.GetExternalObjectMap())
+            {
+                if (pair.Key.type == typeof(Material)) currentMaterials[pair.Key.name] = pair.Value;
+            }
+            if (currentMaterials.Count == 0) return;
+
+            EditorGUILayout.LabelField("Source Materials (Current Material)");
+            using (new EditorGUI.IndentLevelScope())
+            {
+                foreach (var pair in currentMaterials)
                 {
-                    EditorGUILayout.ObjectField(pair.Key, pair.Value, pair.Value.GetType(), false);
+                    EditorGUILayout.ObjectField(pair.Key, pair.Value, typeof(Material), false);
                 }
-                EditorGUI.indentLevel--;
             }
         }
     }

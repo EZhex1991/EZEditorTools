@@ -3,7 +3,6 @@
  * Organization:    #ORGANIZATION#
  * Description:     
  */
-using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -20,22 +19,28 @@ namespace EZhex1991.EZEditorTools
         private GameObject m_TargetModelAsset;
         public GameObject targetModelAssets { get { return m_TargetModelAsset; } }
 
-        private string modelPath;
-        private ModelImporter modelImporter;
-        public Dictionary<AssetImporter.SourceAssetIdentifier, Object> externalObjectMap;
-        public Dictionary<string, Material> materialMap = new Dictionary<string, Material>();
+        public ModelImporter GetModelImporter()
+        {
+            if (m_TargetModelAsset == null) return null;
+            return AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(m_TargetModelAsset)) as ModelImporter;
+        }
 
         public void SetMaterials()
         {
-            if (targetModelAssets == null) return;
-
+            if (m_TargetModelAsset == null) return;
+            ModelImporter modelImporter = GetModelImporter();
+            if (modelImporter == null)
+            {
+                Debug.LogWarning("Target is not a model asset, no changes will be made", m_TargetModelAsset);
+                return;
+            }
             if (modelImporter.materialImportMode == ModelImporterMaterialImportMode.None)
             {
-                Debug.LogWarning("Material Creation Mode is [None], no changes will made");
+                Debug.LogWarning("Material Creation Mode is [None], no changes will be made", m_TargetModelAsset);
                 return;
             }
 
-            Undo.RegisterImporterUndo(modelPath, "Set Materials in Model");
+            Undo.RegisterImporterUndo(modelImporter.assetPath, "Set Materials in Model");
             foreach (var pair in this)
             {
                 if (!string.IsNullOrEmpty(pair.Key))
@@ -49,35 +54,6 @@ namespace EZhex1991.EZEditorTools
                 }
             }
             modelImporter.SaveAndReimport();
-            GetMaterialIdentifiers();
-
-        }
-
-        private void OnValidate()
-        {
-            if (targetModelAssets != null)
-            {
-                modelPath = AssetDatabase.GetAssetPath(targetModelAssets);
-                modelImporter = AssetImporter.GetAtPath(modelPath) as ModelImporter;
-                GetMaterialIdentifiers();
-            }
-        }
-        public void GetMaterialIdentifiers()
-        {
-            externalObjectMap = modelImporter.GetExternalObjectMap();
-
-            materialMap.Clear();
-            var matHolders = targetModelAssets.GetComponentsInChildren<Renderer>();
-            foreach (var render in matHolders)
-            {
-                foreach (var mat in render.sharedMaterials)
-                {
-                    if (mat != null)
-                    {
-                        materialMap[mat.name] = mat;
-                    }
-                }
-            }
         }
     }
 }
