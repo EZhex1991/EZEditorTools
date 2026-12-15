@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.10.0] - 2026-12-15
 
 ### Added
 
@@ -24,6 +24,7 @@
 
 - Script Statistics no longer counts a file more than once when include paths or file patterns overlap, exclude paths only match whole folders (`Assets/Plugins` no longer excludes `Assets/PluginsExtra`), and proportions are 0 instead of NaN when there are no valid lines.
 - Material Map no longer throws when the target is not a model or the inspector opens before the asset was validated; it looks up the model importer when applying instead of caching it.
+- Copy List applies blacklist patterns to relative paths and path segments, compiles valid patterns once per operation, creates missing destination folders, skips identical source and destination paths, rejects copying a folder into itself or a subfolder, reports a result summary, and always clears its progress bar.
 
 ## [1.9.0] - 2026-12-14
 
